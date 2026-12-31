@@ -1,0 +1,101 @@
+---
+license: apache-2.0
+language:
+- ja
+pipeline_tag: automatic-speech-recognition
+library_name: chibi-asr-v2
+tags:
+- speech-recognition
+- zipformer
+- transducer
+- streaming
+datasets:
+- reazon-research/reazonspeech
+- espnet/yodas3.1
+metrics:
+- cer
+---
+
+# chibi-asr-v2
+
+A small streaming Japanese speech recognizer, 25.0M parameters: 16 kHz audio to its display text, written while the
+speaker is talking, 320 ms at a time. The same weights also read a whole utterance with full context. Fillers such as
+えー and あの can be written or left out, and words a user registers are preferred. The code, the training and the full
+benchmarks are in [simulacra-inc/chibi-asr-v2](https://github.com/simulacra-inc/chibi-asr-v2).
+
+## Files
+
+| File | What it is |
+|---|---|
+| `model.safetensors`, `config.json` | The checkpoint, float32, for the `chibi_asr_v2` Python package (100.1 MB) |
+
+## Use
+
+In Python, with the package of the GitHub repository:
+
+```sh
+pip install git+https://github.com/simulacra-inc/chibi-asr-v2
+hf download simulacra-inc/chibi-asr-v2 model.safetensors config.json --local-dir chibi-asr-v2
+```
+
+```python
+import chibi_asr_v2
+
+rec = chibi_asr_v2.load("chibi-asr-v2")
+print(rec.recognize(samples, fillers=False).text)   # a whole utterance: 16 kHz float samples in -1..1
+
+s = rec.stream(words=["聖徳太子"])                   # registered words are preferred
+for block in blocks:                                # any number of samples at a time
+    for text in s.accept(block):                    # the text so far, after each 320 ms chunk
+        print(text)
+print(s.finish())
+```
+
+## Benchmarks
+
+Character error rate on [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v2.0 (19,817
+utterances from eight sets), scored with [jacer](https://github.com/third-intelligence/jacer) 1.2 as
+[Haas-ja-v1.5's card](https://huggingface.co/third-intelligence/Haas-ja-v1.5) scores it: CER strict, the mean over
+the sets weighted by their hours, with CER flex in parentheses and CER kana beside it. chibi-asr-v2 was scored once,
+with beam search of 8 and fillers written. Haas-ja-v1.5's figures and Kanaria's are from Haas-ja-v1.5's card; the
+others were measured by us, each decoded as its card shows. The GitHub repository has every model, the notes on how
+each was run, and figures.
+
+Streaming:
+
+| Model | Parameters | CER, strict (flex) | CER, kana |
+|---|---:|---:|---:|
+| [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5), 0.80 s latency | 629.0M | 5.55 | – |
+| **chibi-asr-v2**, about 0.45 s latency | 25.0M | **8.58 (6.34)** | **4.15** |
+| [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | 112.9M | 9.18 (6.98) | 4.86 |
+| [nemotron-3.5-asr-streaming-japanese](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 626.6M | 9.89 (7.42) | 4.44 |
+| [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja) | 27.0M | 10.87 (8.66) | 5.80 |
+| [TinyASR ja](https://huggingface.co/TelegramMessenger/TinyASR) | 66.5M | 10.98 (8.69) | 6.28 |
+
+The whole utterance, open models up to 300M parameters:
+
+| Model | Parameters | CER, strict (flex) | CER, kana |
+|---|---:|---:|---:|
+| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 263.3M | 6.35 (3.99) | 2.70 |
+| **chibi-asr-v2** | 25.0M | **6.96 (4.73)** | **3.02** |
+| [reazonspeech-k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 159.3M | 7.28 (4.20) | 3.09 |
+| [japanese-zipformer-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-zipformer-base-k2-rs35kh) | 96.5M | 10.37 (7.86) | 7.70 |
+| [whisper-ja-51M](https://huggingface.co/efwkjn/whisper-ja-51M) | 51.4M | 10.90 (8.53) | 5.70 |
+
+Kanaria's authors' engine, Parapper-ASR, adds 320 ms of silence on each side of an utterance, and the example on its
+model card now does the same; with that example we measured 6.15% (flex 3.83%, kana 2.57%). Haas-ja-v1.5's streaming
+figure is from its card's figure of results against latency, which gives 5.91% at 0.56 s.
+
+## Training data
+
+- [ReazonSpeech v2](https://huggingface.co/datasets/reazon-research/reazonspeech), used under Article 30-4 of the
+  Japanese Copyright Act and not redistributed, and the Japanese part of
+  [YODAS 3.1](https://huggingface.co/datasets/espnet/yodas3.1) (CC BY 4.0).
+- The labels are the transcripts of [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5)
+  (Apache-2.0).
+- The noise and music of [MUSAN](https://www.openslr.org/17/) (CC BY 4.0) and the simulated room impulse responses of
+  [OpenSLR 28](https://www.openslr.org/28/) (Apache-2.0) were mixed into the training audio.
+
+## License
+
+The weights and the code are under the Apache License 2.0.
