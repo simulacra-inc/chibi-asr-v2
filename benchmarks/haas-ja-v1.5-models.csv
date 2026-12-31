@@ -1,0 +1,18 @@
+model,repo,params,params_source
+Haas-ja-v1.5,third-intelligence/Haas-ja-v1.5,629.0M,card
+Cohere Transcribe 2.0,CohereLabs/cohere-transcribe-2.0,2.15B,safetensors of the repository
+KLab-ASR v1.0,TUT-SLP-lab/KLab-ASR-v1.0,0.6B,card
+Haas-ja-v1.0,third-intelligence/Haas-ja-v1.0,615.8M,card
+Kanaria v1.0,Parakeet-Inc/kanaria,263.3M,counted from its q8 ONNX files
+Nemotron 3.5 Transcribe 30B-A4B,nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B,33.70B,safetensors of the repository
+Whisper large-v3,openai/whisper-large-v3,1.54B,safetensors of the repository
+Parakeet TDT+CTC 0.6B (ja),nvidia/parakeet-tdt_ctc-0.6b-ja,622.5M,counted from the .nemo checkpoint
+Granite-Speech 5.0 470m TurboCTC,ibm-granite/granite-speech-5.0-470m-turboctc,473.0M,safetensors of the repository
+Granite-Speech 5.0-2b,ibm-granite/granite-speech-5.0-2b,2.31B,safetensors of the repository
+Qwen3-ASR 1.7B,Qwen/Qwen3-ASR-1.7B,2.35B,safetensors of the repository
+Kotoba-Whisper v2.0,kotoba-tech/kotoba-whisper-v2.0,756.4M,safetensors of the repository
+Cohere Transcribe 2.0 nano,CohereLabs/cohere-transcribe-2.0-nano,456.0M,safetensors of the repository
+Kotoba-Whisper bilingual v1.0,kotoba-tech/kotoba-whisper-bilingual-v1.0,756.4M,safetensors of the repository
+Whisper large-v3 turbo,openai/whisper-large-v3-turbo,808.9M,safetensors of the repository
+FunASR Nano (2512),FunAudioLLM/Fun-ASR-Nano-2512,0.8B,card
+Qwen3-ASR 0.6B,Qwen/Qwen3-ASR-0.6B,938.0M,safetensors of the repository

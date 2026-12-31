@@ -17,6 +17,12 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
 - `benchmarks/haas-ja-v1.5-card.csv`: other models' results on asr-ja-bench v2.0, transcribed from the image of
   Haas-ja-v1.5's card (third-intelligence/Haas-ja-v1.5 at 47249ad0, `assets/cer_table.png`), which publishes them
   only as an image. Each row's weighted mean was recomputed from its sets and their hours to check the reading.
+- `benchmarks/haas-ja-v1.5-models.csv`: the repository and parameter count of each open model in that table, and
+  where the count comes from.
+- `benchmarks/measured.csv`: the models that table leaves out, measured by us on asr-ja-bench v2.0 with jacer 1.2.0,
+  with each model's repository, revision, parameters, mode and decoding.
+- `benchmarks/chibi-asr-v2.csv`: this model's one scoring, each decoding streaming and with full context.
+- `benchmarks/table.py`: prints the README's tables and their notes from these CSVs.
 - `tests/`: one `test_<module>.py` per module tested. Data, runs, checkpoints and audio stay out of Git.
 - `huggingface/README.md`: the card of the Hugging Face repository.
 
@@ -39,8 +45,10 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
 ## Benchmarks
 
 - asr-ja-bench is scored once for a released model and its decodings, after the development sets have fixed them,
-  and reported with the version it was measured on. Other models' figures come from what their authors published,
-  not from our runs.
+  and reported with the version it was measured on.
+- Other models' figures come from Haas-ja-v1.5's card where its table has them. The models it leaves out were run in
+  the private lab, each decoded as its own card shows at a pinned revision, and only their aggregates were kept;
+  Parakeet TDT-CTC 0.6B ja, run the same way, came within 0.08 points of Haas's table on every set.
 
 ## Publishing
 
