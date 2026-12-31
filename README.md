@@ -3,7 +3,7 @@
 <p align="center">A small streaming Japanese speech recognizer: 16 kHz audio to its display text, 320 ms at a time.</p>
 
 <p align="center">
-  <a href="#benchmarks">Benchmarks</a> · <a href="#install">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#training">Training</a>
+  <a href="#benchmarks">Benchmarks</a> · <a href="#install">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#in-the-browser">In the browser</a> · <a href="#training">Training</a>
 </p>
 
 <p align="center">
@@ -124,6 +124,22 @@ uv run chibi-asr-v2 recognize runs/base a.wav --words words.txt --no-fillers
 The audio is 16 kHz mono WAV of 16 bits. `--beam`, `--blank-penalty` and `--word-score` set the search, and
 `--words` reads a file of words to prefer, one a line. `chibi-asr-v2 convert` made the released folder from the
 training checkpoint.
+
+## In the browser
+
+[chibi-runtime](https://github.com/simulacra-inc/chibi-runtime) 0.7.0 and later run chibi-asr-v2 in a page as
+WebAssembly, on one thread, from the int8 file under `chibi-runtime/` of the Hugging Face repository. int8 changes
+some texts (13 of the 19 clips of chibi-runtime's check streamed the same text as this package in float32), and a
+stream takes 40 MB for audio of any length:
+
+```js
+import { load } from "chibi-runtime/asr-v2";
+
+const recognizer = await load("chibi-asr-v2");                  // int8, 29.3 MB, kept in the browser's cache
+const stream = recognizer.stream({ fillers: false });
+for (const text of stream.accept(samples)) show(text);           // samples: 16 kHz, Float32Array or Int16Array
+const text = stream.finish();
+```
 
 ## Training
 

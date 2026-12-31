@@ -28,6 +28,7 @@ benchmarks are in [simulacra-inc/chibi-asr-v2](https://github.com/simulacra-inc/
 | File | What it is |
 |---|---|
 | `model.safetensors`, `config.json` | The checkpoint, float32, for the `chibi_asr_v2` Python package (100.1 MB) |
+| `chibi-runtime/chibi-asr-v2-int8.gguf`, `chibi-runtime/chibi-asr-v2-int4.gguf` | [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)'s files for the browser, int8 (29.3 MB) and int4 (18.7 MB, less accurate) |
 
 ## Use
 
@@ -49,6 +50,18 @@ for block in blocks:                                # any number of samples at a
     for text in s.accept(block):                    # the text so far, after each 320 ms chunk
         print(text)
 print(s.finish())
+```
+
+In the browser, with [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime) 0.7.0 or later, which fetches the
+int8 file:
+
+```js
+import { load } from "chibi-runtime/asr-v2";
+
+const recognizer = await load("chibi-asr-v2");                  // int8, 29.3 MB, kept in the browser's cache
+const stream = recognizer.stream({ fillers: false });
+for (const text of stream.accept(samples)) show(text);           // samples: 16 kHz, Float32Array or Int16Array
+const text = stream.finish();
 ```
 
 `recognize` and a stream should be given speech, such as the stretches a voice activity detector finds. On audio with
