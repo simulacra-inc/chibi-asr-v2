@@ -14,7 +14,7 @@ CUT = 12.0
 LABELS = {"Haas-ja-v1.5-stream": "Haas-ja-v1.5, streaming at 0.8 s"}
 # The open models shown, by their key in table.rows(): one size of a family unless the smaller one is near this
 # model's size, and for TinyASR only its streaming session, whose final text reads the sentence again anyway.
-SHOWN = {"Haas-ja-v1.5", "Haas-ja-v1.5-stream", "Cohere Transcribe 2.0", "Kanaria v1.0", "Whisper large-v3", "Parakeet TDT+CTC 0.6B (ja)",
+SHOWN = {"Haas-ja-v1.5", "Haas-ja-v1.5-stream", "Cohere Transcribe 2.0", "KLab-ASR v1.0", "Kanaria v1.0", "Whisper large-v3", "Parakeet TDT+CTC 0.6B (ja)",
          "reazonspeech-k2-v2", "Qwen3-ASR 1.7B", "Kotoba-Whisper v2.0", "moonshine-streaming-small-ja",
          "moonshine-streaming-tiny-ja", "nemotron-3.5-asr-streaming-japanese", "tinyasr-ja-stream", "chibi-asr-0.1.0"}
 

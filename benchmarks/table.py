@@ -1,11 +1,10 @@
 """Print the README's asr-ja-bench v2.0 tables from the CSVs beside this file: Haas-ja-v1.5's card for the models
 its table has and for its own streaming, measured.csv for the others, and chibi-asr-v2.csv for this model. On the
-whole utterance the README lists only the open models up to 300M parameters under 12%, and Haas-ja-v1.5; --all
-prints every model, the cloud APIs included.
+whole utterance the README lists only the open models more accurate than chibi-asr-v2 and those up to 300M parameters
+under 12%; --all prints every model, the cloud APIs included.
 
   python benchmarks/table.py [--all]"""
 import csv
-import math
 import sys
 from pathlib import Path
 
@@ -88,12 +87,14 @@ def table(entries, notes):
     return "\n".join(lines)
 
 
-def in_readme(e):
-    if e["key"] == "Haas-ja-v1.5" or e["ours"]:
+def in_readme(e, ours):
+    if e["ours"]:
         return True
-    params = e["params"]
-    size = float(params[:-1]) * {"M": 1e6, "B": 1e9}[params[-1]] if params != "API" else math.inf
-    return size <= 300e6 and float(e["cer"]["weighted_strict"]) < 12
+    if e["params"] == "API":
+        return False
+    size = float(e["params"][:-1]) * {"M": 1e6, "B": 1e9}[e["params"][-1]]
+    cer = float(e["cer"]["weighted_strict"])
+    return cer < ours or (size <= 300e6 and cer < 12)
 
 
 def main(every):
@@ -101,7 +102,9 @@ def main(every):
     print("### Streaming\n")
     print(table([e for e in entries if e["mode"] == "stream"], notes))
     print("\n### Whole utterance\n")
-    print(table([e for e in entries if e["mode"] == "full" and (every or in_readme(e))], notes))
+    full = [e for e in entries if e["mode"] == "full"]
+    ours = next(float(e["cer"]["weighted_strict"]) for e in full if e["ours"])
+    print(table([e for e in full if every or in_readme(e, ours)], notes))
     print("\n† Measured here; the other models' figures are from Haas-ja-v1.5's card.\n")
     for key, n in notes.items():
         print(f"{n}. {NOTES[key]}")
