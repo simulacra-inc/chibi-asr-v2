@@ -92,16 +92,19 @@ class AttentionWeights(nn.Module):
     def split_heads(self, x):
         return x.reshape(len(x), self.heads, -1).transpose(0, 1)
 
-    def forward(self, x, offsets, left):
+    def forward(self, x, offsets, left, valid=None):
         """(T, dim) -> (heads, T, S) weights over the S frames of the left context and x. `offsets` encodes source
-        minus target from -(S - 1) to T - 1."""
+        minus target from -(S - 1) to T - 1. Frames of x from `valid` on are given no weight."""
         query, key, by_position = self.in_proj(x).split(self.sizes, -1)
         key = left.join(key)
         t, s = len(x), len(key)
         scores = self.split_heads(query) @ self.split_heads(key).mT
         by_offset = self.split_heads(by_position) @ self.split_heads(self.linear_pos(offsets)).mT
         column = torch.arange(s, device=x.device) + torch.arange(t - 1, -1, -1, device=x.device)[:, None]
-        return (scores + by_offset.gather(2, column.expand(self.heads, t, s))).softmax(-1)
+        scores = scores + by_offset.gather(2, column.expand(self.heads, t, s))
+        if valid is not None:
+            scores[..., s - t + valid:] = float("-inf")
+        return scores.softmax(-1)
 
 
 class SelfAttention(nn.Module):
@@ -169,9 +172,13 @@ class ConvModule(nn.Module):
         self.activation = swoosh_r
         self.out_proj = nn.Linear(dim, dim)
 
-    def forward(self, x, left):
+    def forward(self, x, left, valid=None):
+        """Frames from `valid` on are zeros to the convolution, which still sees the end of x as its chunk's end."""
         x, gate = self.in_proj(x).chunk(2, -1)
-        return self.out_proj(self.activation(self.depthwise_conv(x * gate.sigmoid(), left)))
+        x = x * gate.sigmoid()
+        if valid is not None:
+            x[valid:] = 0
+        return self.out_proj(self.activation(self.depthwise_conv(x, left)))
 
 
 class Layer(nn.Module):
@@ -198,17 +205,17 @@ class Layer(nn.Module):
         return LayerState(key=Left(left), nonlin=Left(left), value1=Left(left), value2=Left(left),
                           conv1=Left(before, silence), conv2=Left(before, silence))
 
-    def forward(self, x, offsets, state):
+    def forward(self, x, offsets, state, valid=None):
         before = x
-        weights = self.self_attn_weights(x, offsets, state.key)
+        weights = self.self_attn_weights(x, offsets, state.key, valid)
         x = x + self.feed_forward1(x)
         x = x + self.nonlin_attention(x, weights[0], state.nonlin)
         x = x + self.self_attn1(x, weights, state.value1)
-        x = x + self.conv_module1(x, state.conv1)
+        x = x + self.conv_module1(x, state.conv1, valid)
         x = x + self.feed_forward2(x)
         x = self.bypass_mid(before, x)
         x = x + self.self_attn2(x, weights, state.value2)
-        x = x + self.conv_module2(x, state.conv2)
+        x = x + self.conv_module2(x, state.conv2, valid)
         x = x + self.feed_forward3(x)
         return self.bypass(before, self.norm(x))
 
@@ -222,10 +229,12 @@ class Layers(nn.Module):
     def start(self, left):
         return [layer.start(left) for layer in self.layers]
 
-    def forward(self, x, states):
+    def forward(self, x, states, valid=None):
+        """`valid` frames of x are the audio's, and the others follow it as padding: attention and the convolution
+        modules leave them out, while they are computed like the rest. None is all of them."""
         offsets = positions(self.pos_dim, -(len(states[0].key) + len(x) - 1), len(x) - 1, x.device)
         for layer, state in zip(self.layers, states, strict=True):
-            x = layer(x, offsets, state)
+            x = layer(x, offsets, state, valid)
         return x
 
 
@@ -253,8 +262,9 @@ class DownsampledLayers(nn.Module):
     def start(self, left):
         return self.encoder.start(left // self.factor)
 
-    def forward(self, x, states):
-        y = self.encoder(self.downsample(x), states)
+    def forward(self, x, states, valid=None):
+        """A group is the audio's when its first frame is, so one at the audio's end also mixes in padding."""
+        y = self.encoder(self.downsample(x), states, None if valid is None else -(-valid // self.factor))
         return self.out_combiner(x, y.repeat_interleave(self.factor, 0)[:len(x)])
 
 
@@ -272,10 +282,11 @@ class Zipformer(nn.Module):
     def start(self, left):
         return [encoder.start(left) for encoder in self.encoders]
 
-    def forward(self, x, states):
-        """(T, dim) at 50 Hz -> (every stack's output at 50 Hz, the encoder's output at 25 Hz)"""
+    def forward(self, x, states, valid=None):
+        """(T, dim) at 50 Hz -> (every stack's output at 50 Hz, the encoder's output at 25 Hz); `valid` as in
+        Layers.forward."""
         outputs = []
         for dim, encoder, state in zip(self.dims, self.encoders, states, strict=True):
-            x = encoder(F.pad(x, (0, dim - x.shape[-1])), state)     # adds zero channels, or drops the last ones
+            x = encoder(F.pad(x, (0, dim - x.shape[-1])), state, valid)     # adds zero channels, or drops the last
             outputs.append(x)
         return outputs, self.downsample_output(x)

@@ -2,7 +2,7 @@ import math
 
 import torch
 
-from chibi_asr_v2.zipformer import AttentionWeights, ChunkCausalConv, Downsample, Left, positions
+from chibi_asr_v2.zipformer import AttentionWeights, ChunkCausalConv, Downsample, Layer, Left, positions
 
 
 def test_left_keeps_the_last_frames_whatever_the_chunks():
@@ -35,6 +35,36 @@ def test_attention_scores_pair_every_target_with_its_source_and_their_offset(tin
                 offset = attention.linear_pos(positions(net.pos_dim, source - target, source - target, "cpu"))[0]
                 scores.append(query @ key + by_position @ offset[head * p:(head + 1) * p])
             torch.testing.assert_close(got[head, i], torch.stack(scores).softmax(0))
+
+
+def test_padding_gets_no_attention_and_changes_no_other_frame_weights(tiny):
+    net = tiny.config.network
+    stack = net.stacks[0]
+    torch.manual_seed(0)
+    attention = AttentionWeights(net, stack).requires_grad_(False)
+    x = torch.randn(13, stack.dim)
+    changed = torch.cat([x[:9], torch.randn(4, stack.dim)])
+    weights = []
+    for frames in (x, changed):
+        left = Left(4)
+        attention(x[:6], positions(net.pos_dim, -5, 5, "cpu"), left)       # 4 frames to the left
+        weights.append(attention(frames[6:], positions(net.pos_dim, -10, 6, "cpu"), left, valid=3))
+    a, b = weights
+    assert a.shape[-1] == 11 and torch.all(a[..., 7:] == 0) and torch.all(a[..., :7] > 0)
+    torch.testing.assert_close(a[:, :3], b[:, :3])
+    torch.testing.assert_close(a.sum(-1), torch.ones(a.shape[:2]))
+
+
+def test_a_convolution_module_reads_padding_as_zeros(tiny):
+    stack = tiny.config.network.stacks[0]
+    torch.manual_seed(0)
+    module = Layer(tiny.config.network, stack).conv_module1.requires_grad_(False)
+    module.depthwise_conv.chunkwise_conv_scale.normal_()
+    x = torch.randn(12, stack.dim)
+    changed = torch.cat([x[:8], torch.randn(4, stack.dim)])
+    left = lambda: Left(stack.kernel // 2, torch.zeros(stack.kernel // 2, stack.dim))
+    torch.testing.assert_close(module(x, left(), valid=8), module(changed, left(), valid=8))
+    assert not torch.allclose(module(x, left())[:8], module(changed, left())[:8])
 
 
 def test_positions_are_the_compressed_offsets_harmonics():

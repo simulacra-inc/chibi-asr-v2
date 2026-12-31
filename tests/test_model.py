@@ -12,6 +12,15 @@ def test_embedding_in_chunks_equals_the_whole_but_where_the_whole_sees_no_frames
     torch.testing.assert_close(chunks, whole[:64], atol=1e-5, rtol=1e-5)
 
 
+def test_a_whole_utterance_read_with_padding_has_the_frames_of_one_read_without(tiny):
+    for frames in (50, 77, 101):
+        feats = torch.randn(frames, 80, generator=torch.Generator().manual_seed(frames))
+        padded = tiny.encode(feats)
+        bare = tiny.model.encode(feats, tiny.model.start(0), ends=True)
+        assert len(padded.embed) == len(bare.embed) and len(padded.out) == len(bare.out)
+        assert [len(s) for s in padded.stacks] == [len(s) for s in bare.stacks]
+
+
 def test_the_predictor_reads_minus_one_as_no_token(tiny):
     p = tiny.model.decoder
     x = torch.stack([torch.zeros(16), p.embedding.weight[3]], 1)[None]

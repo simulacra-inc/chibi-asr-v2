@@ -16,7 +16,10 @@ at the start of the text or after 、, 。, ？ or ！, followed by its own 、 
 Each stage is also a method of the Recognizer, without a batch dimension, for another implementation to compare with:
 log_mel, encode (with full context: the convolutions, every stack and the encoder's output), chunks (the same for each
 chunk of the streaming encoder), predict and join. Both modes read `decoding.tail` frames of silence after the audio:
-recognize appends them to the samples as zeros, and a stream to the log-mel, as that of digital silence.
+recognize appends them to the samples as zeros, and a stream to the log-mel, as that of digital silence. With full
+context the encoder then reads `decoding.padding` more frames of silence as the padding of a batch: attention gives them
+no weight and the convolution modules read them as zeros, but they are computed, and a downsampled group at the audio's
+end mixes them in. The model was trained in batches, so it is more accurate so.
 """
 import math
 import re
@@ -143,8 +146,11 @@ class Recognizer:
         return self.model.frontend(self.samples(samples))
 
     def encode(self, feats):
-        """(T, n_mels) of a whole utterance -> model.Encoded with full context."""
-        return self.model.encode(feats, self.model.start(0), ends=True)
+        """(T, n_mels) of a whole utterance -> model.Encoded with full context, the encoder reading `padding` frames
+        of silence after them as a batch's padding."""
+        padding = self.config.decoding.padding
+        feats = torch.cat([feats, self.silence.expand(padding, -1)])
+        return self.model.encode(feats, self.model.start(0), ends=True, padding=padding)
 
     def chunks(self, feats):
         """(T, n_mels) of a whole utterance -> the model.Encoded of each chunk of the streaming encoder."""

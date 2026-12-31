@@ -167,7 +167,10 @@ search; it also adds the bonus of registered words, and it leaves the filler tok
 Streaming, the encoder reads 320 ms chunks, and its attention sees the chunk and the 2.56 s before it while its
 convolutions see only the chunk and the past; the first text comes after 465 ms of audio. On a whole utterance it reads
 everything at once with full context. One model was trained for both, with chunks of 320 ms, 640 ms, 1.28 s and the
-whole utterance.
+whole utterance. Training read batches of utterances of about the same length, so all but the longest of a batch ended
+in padding that attention leaves out. On a whole utterance the encoder therefore also reads 80 ms of such padding after
+it, which lowered the CER of the development sets by 0.2 to 0.5 points and adds about 1.5% to the encoder's work on a
+5 s utterance.
 
 ## Requirements
 

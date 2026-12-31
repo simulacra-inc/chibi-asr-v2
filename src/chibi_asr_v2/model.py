@@ -124,9 +124,15 @@ class Model(nn.Module):
         """The state before any audio, for chunks whose attention sees `left` past 50 Hz frames."""
         return State(self.encoder_embed.start(), self.encoder.start(left))
 
-    def encode(self, feats, state, ends=False):
+    def encode(self, feats, state, ends=False, padding=0):
         """The next (T, n_mels) of log-mel, `ahead` frames past the chunk included -> Encoded, moving `state` on.
-        With `ends` nothing follows them, and zeros take the place of the frames ahead."""
+        With `ends` nothing follows them, and zeros take the place of the frames ahead. The last `padding` frames are
+        read as a batch's padding (zipformer.Layers.forward) and left out of the Encoded."""
         x = self.encoder_embed(feats, state.convnext, ends)
-        stacks, out = self.encoder(x, state.stacks)
-        return Encoded(x, stacks, out)
+        if not padding:
+            return Encoded(x, *self.encoder(x, state.stacks))
+        if not ends:
+            raise ValueError("Only a whole utterance is read with padding")
+        valid = (len(feats) - padding - 7) // 2
+        stacks, out = self.encoder(x, state.stacks, valid)
+        return Encoded(x[:valid], [s[:valid] for s in stacks], out[:-(-valid // self.encoder.downsample_output.factor)])

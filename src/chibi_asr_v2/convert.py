@@ -41,7 +41,11 @@ AUDIO = C.Audio(sample_rate=16000, n_fft=512, hop=160, window=400, n_mels=80, f_
 STREAM = C.Streaming(chunk=16, left=128)
 # Chosen on the development sets, parts of Common Voice 17's dev and Lux, on 2026-12-31: for each width the penalties
 # with the lowest CER, and the word score by the CER with the spoken words registered and with only others registered.
-DECODING = C.Decoding(tail=43, beam=8, write_fillers=True, searches=[
+# The model was trained in batches sorted by length, where all but the longest utterance end in padding, and one
+# utterance alone with full context was 0.2 to 0.5 points of CER worse than in such batches (Common Voice, beam 8:
+# 0.1430 alone, 0.1405 batched). 4 to 128 frames of padding all gave the batches' CER (0.1401 with 8); 8 is the fewest
+# that take the ConvNeXt's 3 frames of zeros past the audio.
+DECODING = C.Decoding(tail=43, padding=8, beam=8, write_fillers=True, searches=[
     C.Search(beam=1, blank_penalty=C.Penalty(stream=2.0, full=0.5), word_score=None),
     C.Search(beam=4, blank_penalty=C.Penalty(stream=1.5, full=0.25), word_score=1.0),
     C.Search(beam=8, blank_penalty=C.Penalty(stream=0.75, full=0.0), word_score=1.5),

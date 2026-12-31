@@ -85,6 +85,7 @@ class Search:
 @dataclass(frozen=True)
 class Decoding:
     tail: int                # log-mel frames of silence read after the audio
+    padding: int             # log-mel frames of silence after a whole utterance's tail, read as a batch's padding
     beam: int                # the width used when none is asked for
     searches: list[Search]
     write_fillers: bool
