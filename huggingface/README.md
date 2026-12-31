@@ -64,9 +64,17 @@ for (const text of stream.accept(samples)) show(text);           // samples: 16 
 const text = stream.finish();
 ```
 
+Natively, with [speech.cpp](https://github.com/nyosegawa/speech.cpp) 0.21.0 or later, which fetches its own files from
+[simulacra-inc/chibi-asr-v2-GGUF](https://huggingface.co/simulacra-inc/chibi-asr-v2-GGUF):
+
+```sh
+speech asr chibi-asr-v2 utterance.wav
+```
+
 `recognize` and a stream should be given speech, such as the stretches a voice activity detector finds. On audio with
 none, `recognize`'s beam search often writes a short interjection such as あっ！ or はい。, on digital silence as on faint
-noise, and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing on such audio.
+noise, and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing on such audio, so it is
+the safer choice for a microphone without such a detector.
 
 ## Benchmarks
 

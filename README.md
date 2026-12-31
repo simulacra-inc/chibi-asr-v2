@@ -111,7 +111,7 @@ adds to the text, except that with fillers left out a spelled filler goes once i
 eighth of beam search's. `recognize` and a stream should be given speech, such as the stretches a voice activity
 detector finds. On audio with none, `recognize`'s beam search often writes a short interjection such as あっ！ or はい。, on
 digital silence as on faint noise, and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing
-on such audio.
+on such audio, so it is the safer choice for a microphone without such a detector.
 
 ## Command line
 
@@ -139,6 +139,17 @@ const recognizer = await load("chibi-asr-v2");                  // int8, 29.3 MB
 const stream = recognizer.stream({ fillers: false });
 for (const text of stream.accept(samples)) show(text);           // samples: 16 kHz, Float32Array or Int16Array
 const text = stream.finish();
+```
+
+## With speech.cpp
+
+[speech.cpp](https://github.com/nyosegawa/speech.cpp) 0.21.0 and later run chibi-asr-v2 natively on macOS, Linux and
+Windows, on the CPU or a GPU, from the GGUF files of
+[simulacra-inc/chibi-asr-v2-GGUF](https://huggingface.co/simulacra-inc/chibi-asr-v2-GGUF):
+
+```sh
+speech asr chibi-asr-v2 utterance.wav                     # the whole utterance
+speech asr chibi-asr-v2 --live --vad silero-vad           # the microphone
 ```
 
 ## Training
