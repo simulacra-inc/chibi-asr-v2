@@ -1,0 +1,5 @@
+model,latency_s,chunk_ms,right_ms,weighted_strict
+Haas-ja-v1.5,0.56,80,480,5.91
+Haas-ja-v1.5,0.56,160,400,6.20
+Haas-ja-v1.5,0.80,160,640,5.55
+Haas-ja-v1.5,1.12,160,960,5.35

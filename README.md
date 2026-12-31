@@ -33,15 +33,16 @@ accurate cloud API; the other two figures show every streaming model and every o
 
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
+| [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5)<sup>1</sup> | 629.0M | 5.55 | – |
 | **chibi-asr-v2** | 25.0M | **8.58 (6.34)** | **4.15** |
 | [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja)† | 112.9M | 9.18 (6.98) | 4.86 |
-| [nemotron-3.5-asr-streaming-japanese](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese)†<sup>1</sup> | 626.6M | 9.89 (7.42) | 4.44 |
+| [nemotron-3.5-asr-streaming-japanese](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese)†<sup>2</sup> | 626.6M | 9.89 (7.42) | 4.44 |
 | [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja)† | 27.0M | 10.87 (8.66) | 5.80 |
-| [TinyASR ja](https://huggingface.co/TelegramMessenger/TinyASR)†<sup>2</sup> | 66.5M | 10.98 (8.69) | 6.28 |
+| [TinyASR ja](https://huggingface.co/TelegramMessenger/TinyASR)†<sup>3</sup> | 66.5M | 10.98 (8.69) | 6.28 |
 | [nemotron-3.5-asr-streaming-0.6b-ja-dialogue](https://huggingface.co/dena-ai/nemotron-3.5-asr-streaming-0.6b-ja-dialogue)† | 638.0M | 11.90 (9.29) | 5.97 |
 | [nemotron-3.5-asr-streaming-0.6b](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b)† | 638.0M | 12.05 (9.83) | 6.65 |
 | [sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10)† | 304.4M | 15.99 (11.30) | 8.62 |
-| [chibi-asr 0.1.0](https://huggingface.co/simulacra-inc/chibi-asr)†<sup>3</sup> | 27.7M | 25.53 (23.82) | 21.49 |
+| [chibi-asr 0.1.0](https://huggingface.co/simulacra-inc/chibi-asr)†<sup>4</sup> | 27.7M | 25.53 (23.82) | 21.49 |
 
 ### Whole utterance
 
@@ -59,7 +60,7 @@ accurate cloud API; the other two figures show every streaming model and every o
 | [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 615.8M | 6.00 (3.69) | 2.72 |
 | GPT-Transcribe, OpenAI | API | 6.07 (3.75) | 2.57 |
 | Gemini Transcribe 1, Google | API | 6.30 (4.12) | 3.11 |
-| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria)<sup>4</sup> | 263.3M | 6.35 (3.99) | 2.70 |
+| [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria)<sup>5</sup> | 263.3M | 6.35 (3.99) | 2.70 |
 | Universal-3.5 Pro, AssemblyAI | API | 6.44 (4.15) | 2.72 |
 | Voxtral Small Transcribe 3, Mistral | API | 6.50 (4.31) | 3.13 |
 | Gemini 3.5 Transcribe, Google | API | 6.51 (4.37) | 3.35 |
@@ -91,23 +92,24 @@ accurate cloud API; the other two figures show every streaming model and every o
 | Grok STT 2.0, SpaceXSI | API | 11.14 (9.06) | 7.87 |
 | [chibi-asr 0.1.0](https://huggingface.co/simulacra-inc/chibi-asr)† | 27.7M | 11.94 (9.35) | 6.41 |
 | [japanese-hubert-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-hubert-base-k2-rs35kh)† | 98.4M | 12.41 (8.26) | 6.83 |
-| [nemotron-3.5-asr-streaming-0.6b, offline](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b)†<sup>5</sup> | 638.0M | 12.85 (10.66) | 7.27 |
+| [nemotron-3.5-asr-streaming-0.6b, offline](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b)†<sup>6</sup> | 638.0M | 12.85 (10.66) | 7.27 |
 | [japanese-wav2vec2-base-rs35kh](https://huggingface.co/reazon-research/japanese-wav2vec2-base-rs35kh)† | 96.7M | 13.82 (10.75) | 8.48 |
 | [moonshine-base-ja](https://huggingface.co/moonshine-ai/moonshine-base-ja)† | 61.5M | 14.90 (10.98) | 8.34 |
 | [moonshine-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-tiny-ja)† | 27.1M | 15.24 (12.08) | 8.61 |
 | [whisper-ja-22M](https://huggingface.co/efwkjn/whisper-ja-22M)† | 21.8M | 15.39 (13.12) | 8.30 |
 | [whisper-small](https://huggingface.co/openai/whisper-small)† | 241.7M | 17.46 (15.06) | 10.49 |
 | [whisper-small-ja](https://huggingface.co/vumichien/whisper-small-ja)† | 241.7M | 23.27 (20.21) | 15.86 |
-| [kodama-ja-streaming-small](https://huggingface.co/ayousanz/kodama-ja-streaming-small)†<sup>6</sup> | 140.1M | 24.60 (21.64) | 17.93 |
+| [kodama-ja-streaming-small](https://huggingface.co/ayousanz/kodama-ja-streaming-small)†<sup>7</sup> | 140.1M | 24.60 (21.64) | 17.93 |
 | [whisper-base](https://huggingface.co/openai/whisper-base)† | 72.6M | 37.62 (35.00) | 25.44 |
-| [whisper-tiny](https://huggingface.co/openai/whisper-tiny)†<sup>7</sup> | 37.8M | 58.81 (56.14) | 43.54 |
+| [whisper-tiny](https://huggingface.co/openai/whisper-tiny)†<sup>8</sup> | 37.8M | 58.81 (56.14) | 43.54 |
 
 † Measured here; the other models' figures are from Haas-ja-v1.5's card.
 
-1. Measured with a Python port of Parapper-ASR's offline path (v0.6.0), not with Parapper-ASR itself.
-2. The final text of the library's live session, which reads the open sentence again with full context as it goes.
-3. The text chibi-asr 0.1.0 writes while the speaker talks, before it reads the whole utterance again.
-4. Kanaria's figures are Haas-ja-v1.5's. Its authors' engine, Parapper-ASR, adds 320 ms of silence on each side of an utterance, and the example on its model card now does the same; with that example we measured 6.15% (flex 3.83%, kana 2.57%).
-5. The card's offline example, whose attention stays chunked with 320 ms of lookahead.
-6. The card's example on the whole utterance (the card gives no code for streaming), which stops at 6.5 tokens per second of audio and so cuts some texts short.
-7. Whisper tiny and base often repeat a sound until their token limit.
+1. From the figure of streaming results on Haas-ja-v1.5's card, at its default algorithmic latency of 0.80 s (a 160 ms chunk and 640 ms of right context); it gives 5.91% at 0.56 s, the shortest it shows, and no flex or kana. By the same measure chibi-asr-v2's latency is about 0.45 s: a 320 ms chunk and the 130 ms its convolutions read to the right of it.
+2. Measured with a Python port of Parapper-ASR's offline path (v0.6.0), not with Parapper-ASR itself.
+3. The final text of the library's live session, which reads the open sentence again with full context as it goes.
+4. The text chibi-asr 0.1.0 writes while the speaker talks, before it reads the whole utterance again.
+5. Kanaria's figures are Haas-ja-v1.5's. Its authors' engine, Parapper-ASR, adds 320 ms of silence on each side of an utterance, and the example on its model card now does the same; with that example we measured 6.15% (flex 3.83%, kana 2.57%).
+6. The card's offline example, whose attention stays chunked with 320 ms of lookahead.
+7. The card's example on the whole utterance (the card gives no code for streaming), which stops at 6.5 tokens per second of audio and so cuts some texts short.
+8. Whisper tiny and base often repeat a sound until their token limit.

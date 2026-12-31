@@ -24,6 +24,8 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
 - `benchmarks/haas-ja-v1.5-card.csv`: other models' results on asr-ja-bench v2.0, transcribed from the image of
   Haas-ja-v1.5's card (third-intelligence/Haas-ja-v1.5 at 47249ad0, `assets/cer_table.png`), which publishes them
   only as an image. Each row's weighted mean was recomputed from its sets and their hours to check the reading.
+- `benchmarks/haas-ja-v1.5-streaming.csv`: the streaming results the same card gives only in a figure of CER strict
+  against latency (`assets/streaming.png`), the points it labels; the tables show its default, 0.80 s.
 - `benchmarks/haas-ja-v1.5-models.csv`: the repository and parameter count of each open model in that table, and
   where the count comes from.
 - `benchmarks/measured.csv`: the models that table leaves out, measured by us on asr-ja-bench v2.0 with jacer 1.2.0,

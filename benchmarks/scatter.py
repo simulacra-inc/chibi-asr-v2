@@ -13,9 +13,10 @@ from table import rows
 
 WIDTH, HEIGHT = 1200, 808
 CUT = 12.0
-# The open models shown, by their key in table.rows(): one entry for a model measured both ways (TinyASR's streaming
-# session), and one size of a family unless the smaller one is near this model's size.
-SHOWN = {"Haas-ja-v1.5", "Cohere Transcribe 2.0", "Kanaria v1.0", "Whisper large-v3", "Parakeet TDT+CTC 0.6B (ja)",
+LABELS = {"Haas-ja-v1.5-stream": "Haas-ja-v1.5, streaming at 0.8 s"}
+# The open models shown, by their key in table.rows(): one size of a family unless the smaller one is near this
+# model's size, and for TinyASR only its streaming session, whose final text reads the sentence again anyway.
+SHOWN = {"Haas-ja-v1.5", "Haas-ja-v1.5-stream", "Cohere Transcribe 2.0", "Kanaria v1.0", "Whisper large-v3", "Parakeet TDT+CTC 0.6B (ja)",
          "reazonspeech-k2-v2", "Qwen3-ASR 1.7B", "Kotoba-Whisper v2.0", "moonshine-streaming-small-ja",
          "moonshine-streaming-tiny-ja", "nemotron-3.5-asr-streaming-japanese", "tinyasr-ja-stream", "chibi-asr-0.1.0"}
 
@@ -45,7 +46,8 @@ def points():
             mode = "streaming" if e["mode"] == "stream" else "whole utterance"
             kind, label = "ours", f"chibi-asr-v2, {e['params']}, {mode}: {cer:.2f}%"
         else:
-            kind, label = "api" if api else "stream" if e["mode"] == "stream" else "open", e["label"]
+            kind = "api" if api else "stream" if e["mode"] == "stream" else "open"
+            label = LABELS.get(e["key"], e["label"])
         out.append(dict(label=label, kind=kind, cer=cer, params=None if api else size(e["params"])))
     return out
 

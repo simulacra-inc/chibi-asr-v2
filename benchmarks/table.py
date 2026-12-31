@@ -1,5 +1,5 @@
 """Print the README's asr-ja-bench v2.0 tables from the CSVs beside this file: Haas-ja-v1.5's card for the models
-its table has, measured.csv for the others, and chibi-asr-v2.csv for this model.
+its table has and for its own streaming, measured.csv for the others, and chibi-asr-v2.csv for this model.
 
   python benchmarks/table.py"""
 import csv
@@ -11,7 +11,13 @@ CHECKS = {"kanaria", "kanaria-v1.0-example", "parakeet-tdt_ctc-0.6b-ja"}
 NAMES = {"tinyasr-ja": "TinyASR ja", "tinyasr-ja-stream": "TinyASR ja", "chibi-asr-0.1.0": "chibi-asr 0.1.0",
          "chibi-asr-0.1.0-stream": "chibi-asr 0.1.0", "nemotron-3.5-asr-streaming-0.6b-full":
          "nemotron-3.5-asr-streaming-0.6b, offline"}
+# Haas-ja-v1.5's streaming setting shown in the tables: its default. The card gives the others only in a figure.
+HAAS_STREAM_LATENCY, HAAS_STREAM_CHUNK = "0.80", "160"
 NOTES = {
+    "Haas-ja-v1.5-stream": "From the figure of streaming results on Haas-ja-v1.5's card, at its default algorithmic "
+                           "latency of 0.80 s (a 160 ms chunk and 640 ms of right context); it gives 5.91% at 0.56 s, "
+                           "the shortest it shows, and no flex or kana. By the same measure chibi-asr-v2's latency "
+                           "is about 0.45 s: a 320 ms chunk and the 130 ms its convolutions read to the right of it.",
     "Kanaria v1.0": "Kanaria's figures are Haas-ja-v1.5's. Its authors' engine, Parapper-ASR, adds 320 ms of silence "
                     "on each side of an utterance, and the example on its model card now does the same; with that "
                     "example we measured 6.15% (flex 3.83%, kana 2.57%).",
@@ -42,6 +48,12 @@ def rows():
         out.append(dict(key=r["model"], label=r["model"] if open_ else f"{r['model']}, {r['organization']}",
                         url=f"https://huggingface.co/{open_['repo']}" if open_ else None,
                         params=open_["params"] if open_ else "API", mode="full", ours=False, haas=True, cer=r))
+    for r in read("haas-ja-v1.5-streaming.csv"):
+        if (r["latency_s"], r["chunk_ms"]) == (HAAS_STREAM_LATENCY, HAAS_STREAM_CHUNK):
+            cer = dict(weighted_strict=r["weighted_strict"], weighted_flex="", weighted_kana="")
+            out.append(dict(key=f"{r['model']}-stream", label=r["model"],
+                            url=f"https://huggingface.co/{repos[r['model']]['repo']}",
+                            params=repos[r["model"]]["params"], mode="stream", ours=False, haas=True, cer=cer))
     for r in read("measured.csv"):
         if r["model"] in CHECKS:
             continue
@@ -64,8 +76,8 @@ def table(entries, notes):
             notes.setdefault(e["key"], len(notes) + 1)
             name += f"<sup>{notes[e['key']]}</sup>"
         c = e["cer"]
-        cer = f"{c['weighted_strict']} ({c['weighted_flex']})"
-        kana = c["weighted_kana"]
+        cer = f"{c['weighted_strict']} ({c['weighted_flex']})" if c["weighted_flex"] else c["weighted_strict"]
+        kana = c["weighted_kana"] or "–"
         if e["ours"]:
             cer, kana = f"**{cer}**", f"**{kana}**"
         lines.append(f"| {name} | {e['params']} | {cer} | {kana} |")

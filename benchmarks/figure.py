@@ -15,8 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 WIDTH, ROW, TOP, BOTTOM, BAR = 960, 46, 90, 60, 340
 FOOT = "The eight sets weighted by hours · scored with jacer 1.2"
-# Names too long for a figure's row; the tables give the repositories' names.
-SHORT = {"sherpa-streaming-zipformer-multi-2025-02-10": "sherpa-onnx streaming zipformer, 7 languages"}
+# Names too long for a figure's row, and a setting the row must name; the tables give the repositories' names.
+SHORT = {"sherpa-streaming-zipformer-multi-2025-02-10": "sherpa-onnx streaming zipformer, 7 languages",
+         "Haas-ja-v1.5-stream": "Haas-ja-v1.5, 0.8 s latency"}
 
 
 def size(params):
