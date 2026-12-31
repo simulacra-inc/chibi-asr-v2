@@ -52,8 +52,8 @@ print(s.finish())
 ```
 
 `recognize` and a stream should be given speech, such as the stretches a voice activity detector finds. On audio with
-none, `recognize`'s beam search often writes a short interjection such as あっ！, on digital silence as on faint noise,
-and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing on such audio.
+none, `recognize`'s beam search often writes a short interjection such as あっ！ or はい。, on digital silence as on faint
+noise, and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing on such audio.
 
 ## Benchmarks
 
@@ -77,18 +77,23 @@ Streaming:
 | [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja) | 27.0M | 10.87 (8.66) | 5.80 |
 | [TinyASR ja](https://huggingface.co/TelegramMessenger/TinyASR) | 66.5M | 10.98 (8.69) | 6.28 |
 
-The whole utterance, the open models more accurate than chibi-asr-v2 and those up to 300M parameters under 11%:
+The whole utterance, the open models under 10% and those up to 300M parameters under 11%, one of each family:
 
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
 | [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 629.0M | 5.11 (2.97) | 2.13 |
-| [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | 2,150M | 5.84 (3.53) | 2.46 |
-| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 600M | 5.98 (3.65) | 2.73 |
-| [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 615.8M | 6.00 (3.69) | 2.72 |
+| [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | 2,147.3M | 5.84 (3.53) | 2.46 |
+| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 612.9M | 5.98 (3.65) | 2.73 |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 263.3M | 6.35 (3.99) | 2.70 |
-| [Nemotron 3.5 Transcribe 30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | 33,700M | 6.59 (4.35) | 3.49 |
+| [Nemotron 3.5 Transcribe 30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | 33,697.1M | 6.59 (4.35) | 3.49 |
 | **chibi-asr-v2** | 25.0M | **6.95 (4.73)** | **3.02** |
+| [Whisper large-v3](https://huggingface.co/openai/whisper-large-v3) | 1,543.5M | 7.12 (4.89) | 3.35 |
+| [Parakeet TDT+CTC 0.6B (ja)](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 622.5M | 7.15 (3.76) | 2.79 |
+| [Granite-Speech 5.0 470m TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | 473.0M | 7.15 (4.62) | 3.64 |
 | [reazonspeech-k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 159.3M | 7.28 (4.20) | 3.09 |
+| [Qwen3-ASR 1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | 2,349.2M | 7.53 (5.21) | 3.55 |
+| [Kotoba-Whisper v2.0](https://huggingface.co/kotoba-tech/kotoba-whisper-v2.0) | 756.4M | 7.93 (5.64) | 3.74 |
+| [FunASR Nano (2512)](https://huggingface.co/FunAudioLLM/Fun-ASR-Nano-2512) | 868.9M | 9.23 (7.07) | 4.93 |
 | [japanese-zipformer-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-zipformer-base-k2-rs35kh) | 96.5M | 10.37 (7.86) | 7.70 |
 | [whisper-ja-51M](https://huggingface.co/efwkjn/whisper-ja-51M) | 51.4M | 10.90 (8.53) | 5.70 |
 

@@ -2,9 +2,10 @@
 under the names model.py gives). Reading refuses a missing or unknown key; nothing is filled in from a default."""
 import dataclasses
 import json
+import types
 from dataclasses import dataclass
 from pathlib import Path
-from typing import get_args, get_type_hints
+from typing import Union, get_args, get_origin, get_type_hints
 
 from safetensors.torch import load_file, save_file
 
@@ -105,8 +106,22 @@ class Config:
     stream: Streaming
     decoding: Decoding
     fillers: list            # the tokens that write a filler
-    filler_before: str       # left out, a filler spelled in characters goes only at the start or after one of these
+    filler_before: str       # left out, a filler spelled in characters goes only at the start, after one of these
+                             # characters or after a dropped filler token
     tokens: list             # what each token id writes; 0 is the blank
+
+
+def _fits(value, kind):
+    """Whether a value of config.json has its field's type; a wrong one would fail only where the value is used."""
+    if kind is type(None):
+        return value is None
+    if get_origin(kind) in (Union, types.UnionType):
+        return any(_fits(value, k) for k in get_args(kind))
+    if get_origin(kind) is list:
+        return isinstance(value, list) and all(_fits(v, get_args(kind)[0]) for v in value)
+    if kind in (int, float):
+        return isinstance(value, (int, float) if kind is float else int) and not isinstance(value, bool)
+    return isinstance(value, kind)
 
 
 def _parse(cls, d, where):
@@ -120,8 +135,10 @@ def _parse(cls, d, where):
             out[name] = _parse(kind, d[name], f"{where} {name}")
         elif inner and dataclasses.is_dataclass(inner[0]):
             out[name] = [_parse(inner[0], x, f"{where} {name}[{i}]") for i, x in enumerate(d[name])]
-        else:
+        elif _fits(d[name], kind):
             out[name] = d[name]
+        else:
+            raise ValueError(f"{where}: {name} is {d[name]!r}, not {kind}")
     return cls(**out)
 
 

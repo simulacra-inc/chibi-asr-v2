@@ -36,3 +36,15 @@ def test_a_missing_or_unknown_key_at_any_depth_is_refused(tiny):
         C.from_dict({**good, "format": C.FORMAT + 1})
     with pytest.raises(ValueError):
         C.from_dict({**good, "fillers": ["not a token"]})
+
+
+def test_a_value_of_another_type_is_refused(tiny):
+    good = json.loads((tiny.folder / "config.json").read_text())
+    C.from_dict(good)
+    for change in (lambda d: d.update(filler_before=list(d["filler_before"])), lambda d: d["decoding"].update(tail="43"),
+                   lambda d: d["decoding"].update(beam=2.5), lambda d: d["network"].update(embed_channels=[8, "16"]),
+                   lambda d: d["decoding"]["searches"][0].update(word_score="1")):
+        broken = copy.deepcopy(good)
+        change(broken)
+        with pytest.raises(ValueError):
+            C.from_dict(broken)

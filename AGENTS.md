@@ -32,11 +32,11 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
   with each model's repository, revision, parameters, mode and decoding.
 - `benchmarks/chibi-asr-v2.csv`: this model's one scoring, each decoding streaming and with full context.
 - `benchmarks/table.py`: prints the README's tables and their notes from these CSVs; on the whole utterance they list
-  only the open models more accurate than chibi-asr-v2 and those up to 300M parameters under 12%, and `--all` prints
-  every model.
+  only the open models under 10% and those up to 300M parameters under 12%, one of each family (`SAME_FAMILY`), and
+  `--all` prints every model.
   `benchmarks/scatter.py` draws the README's figure of accuracy against size from the same rows into `assets/`, with
-  headless Chrome through `benchmarks/figure.py`. It shows only the models in `SHOWN` and each company's best API
-  under `CUT`, so that its labels stay readable.
+  headless Chrome through `benchmarks/figure.py`. It shows the open models of the whole-utterance table, the streaming
+  models under `CUT` but `SAME_FAMILY`, and each company's best API.
 - `benchmarks/noise.csv`: CER strict of each of asr-ja-noise-bench v1.0's 31 conditions for this model and the
   models compared with it, measured by us with jacer 1.2.0, with each model's repository, revision and decoding;
   `benchmarks/haas-ja-v1.5-noise.csv`, the three figures Haas-ja-v1.5's card gives; `benchmarks/noise.py` draws the

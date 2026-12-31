@@ -14,8 +14,8 @@ def size(params):
 
 
 def millions(params):
-    """A parameter count as the tables and figures write it, in millions: 629.0M stays, 2.15B is 2,150M."""
-    return params if params.endswith("M") or params == "API" else f"{size(params) / 1e6:,.0f}M"
+    """A parameter count as the tables and figures write it: in millions to one decimal, 2,147.3M."""
+    return params if params == "API" else f"{size(params) / 1e6:,.1f}M"
 
 
 def screenshot(page, name, width, height, *flags):

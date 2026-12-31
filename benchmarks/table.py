@@ -1,14 +1,14 @@
 """Print the README's asr-ja-bench v2.0 tables from the CSVs beside this file: Haas-ja-v1.5's card for the models
 its table has and for its own streaming, measured.csv for the others, and chibi-asr-v2.csv for this model. On the
-whole utterance the README lists only the open models more accurate than chibi-asr-v2 and those up to 300M parameters
-under 12%; --all prints every model, the cloud APIs included.
+whole utterance the README lists only the open models under 10% and those up to 300M parameters under 12%, one of each
+family (in_readme); --all prints every model, the cloud APIs included.
 
   python benchmarks/table.py [--all]"""
 import csv
 import sys
 from pathlib import Path
 
-from figure import millions
+from figure import millions, size
 
 HERE = Path(__file__).resolve().parent
 # Our own runs of models Haas's table has, made to check the measurement against it; the table gives Haas's figures.
@@ -16,6 +16,13 @@ CHECKS = {"kanaria", "kanaria-v1.0-example", "parakeet-tdt_ctc-0.6b-ja"}
 NAMES = {"tinyasr-ja": "TinyASR ja", "tinyasr-ja-stream": "TinyASR ja", "chibi-asr-0.1.0": "chibi-asr 0.1.0",
          "chibi-asr-0.1.0-stream": "chibi-asr 0.1.0", "nemotron-3.5-asr-streaming-0.6b-full":
          "nemotron-3.5-asr-streaming-0.6b, offline"}
+# Models left out of the README's whole-utterance table and its figure because a more accurate one of their family is
+# there, so that both stay readable; the streaming table lists every streaming model.
+SAME_FAMILY = {"Haas-ja-v1.0": "Haas-ja-v1.5", "Cohere Transcribe 2.0 nano": "Cohere Transcribe 2.0",
+               "Granite-Speech 5.0-2b": "Granite-Speech 5.0 470m TurboCTC", "Qwen3-ASR 0.6B": "Qwen3-ASR 1.7B",
+               "Kotoba-Whisper bilingual v1.0": "Kotoba-Whisper v2.0", "Whisper large-v3 turbo": "Whisper large-v3",
+               "reazonspeech-nemo-v2": "reazonspeech-k2-v2",
+               "nemotron-3.5-asr-streaming-0.6b-ja-dialogue": "nemotron-3.5-asr-streaming-japanese"}
 # Haas-ja-v1.5's streaming setting shown in the tables: its default. The card gives the others only in a figure.
 HAAS_STREAM_LATENCY, HAAS_STREAM_CHUNK = "0.80", "160"
 NOTES = {
@@ -89,14 +96,14 @@ def table(entries, notes):
     return "\n".join(lines)
 
 
-def in_readme(e, ours):
+def in_readme(e):
+    """Whether the README shows an open model: under 10%, or up to 300M parameters under 12%, and none of SAME_FAMILY."""
     if e["ours"]:
         return True
-    if e["params"] == "API":
+    if e["params"] == "API" or e["key"] in SAME_FAMILY:
         return False
-    size = float(e["params"][:-1]) * {"M": 1e6, "B": 1e9}[e["params"][-1]]
     cer = float(e["cer"]["weighted_strict"])
-    return cer < ours or (size <= 300e6 and cer < 12)
+    return cer < 10 or (size(e["params"]) <= 300e6 and cer < 12)
 
 
 def main(every):
@@ -104,9 +111,7 @@ def main(every):
     print("### Streaming\n")
     print(table([e for e in entries if e["mode"] == "stream"], notes))
     print("\n### Whole utterance\n")
-    full = [e for e in entries if e["mode"] == "full"]
-    ours = next(float(e["cer"]["weighted_strict"]) for e in full if e["ours"])
-    print(table([e for e in full if every or in_readme(e, ours)], notes))
+    print(table([e for e in entries if e["mode"] == "full" and (every or in_readme(e))], notes))
     print("\n† Measured here; the other models' figures are from Haas-ja-v1.5's card.\n")
     for key, n in notes.items():
         print(f"{n}. {NOTES[key]}")
