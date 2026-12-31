@@ -35,11 +35,6 @@ model, the cloud APIs included.
 
 <img src="assets/benchmarks-size.png" alt="CER strict on asr-ja-bench v2.0 against the number of parameters, for well-known models under 12% and the cloud APIs" width="920">
 
-<table><tr>
-<td><img src="assets/benchmarks-streaming.png" alt="CER strict of streaming models on asr-ja-bench v2.0, from the lowest" width="460"></td>
-<td><img src="assets/benchmarks-whole.png" alt="CER strict of open models up to 300M parameters on the whole utterance, from the lowest" width="460"></td>
-</tr></table>
-
 ### Streaming
 
 | Model | Parameters | CER, strict (flex) | CER, kana |

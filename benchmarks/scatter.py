@@ -1,14 +1,12 @@
 """Draw assets/benchmarks-size.png: CER strict on asr-ja-bench v2.0 against model size for well-known models under
 CUT, with the cloud APIs, whose sizes are not published, in a panel of their own (each company's most accurate one).
-The tables list every model; this figure leaves most out so that it stays readable. Rendered by headless Chrome like
-figure.py; the labels are placed in the page so that none overlaps another or a point.
+The tables list every model; this figure leaves most out so that it stays readable. Rendered by figure.screenshot;
+the labels are placed in the page so that none overlaps another or a point.
 
   python benchmarks/scatter.py"""
 import json
-import subprocess
-import tempfile
 
-from figure import CHROME, ROOT, size
+from figure import screenshot, size
 from table import rows
 
 WIDTH, HEIGHT = 1200, 808
@@ -165,18 +163,11 @@ for (const p of apis)
 
 def main():
     page = PAGE % dict(points=json.dumps(points()), w=WIDTH, h=HEIGHT, cut=json.dumps(CUT))
-    with tempfile.TemporaryDirectory() as tmp:
-        source = f"{tmp}/scatter.html"
-        open(source, "w").write(page)
-        out = ROOT / "assets" / "benchmarks-size.png"
-        run = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                              "--force-device-scale-factor=2", f"--window-size={WIDTH},{HEIGHT}",
-                              "--virtual-time-budget=2000", "--enable-logging=stderr", "--v=0",
-                              f"--screenshot={out}", f"file://{source}"], check=True, capture_output=True, text=True)
-        crowded = [line for line in run.stderr.splitlines() if "no room for" in line]
-        if crowded:
-            raise ValueError("Labels without room: " + "; ".join(crowded))
-    print("wrote", out)
+    run = screenshot(page, "benchmarks-size.png", WIDTH, HEIGHT, "--virtual-time-budget=2000", "--enable-logging=stderr",
+                     "--v=0")
+    crowded = [line for line in run.stderr.splitlines() if "no room for" in line]
+    if crowded:
+        raise ValueError("Labels without room: " + "; ".join(crowded))
 
 
 if __name__ == "__main__":

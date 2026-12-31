@@ -33,9 +33,9 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
 - `benchmarks/chibi-asr-v2.csv`: this model's one scoring, each decoding streaming and with full context.
 - `benchmarks/table.py`: prints the README's tables and their notes from these CSVs; on the whole utterance they list
   only Haas-ja-v1.5 and the open models up to 300M parameters under 12%, and `--all` prints every model.
-  `benchmarks/figure.py` draws the README's two bar charts and `benchmarks/scatter.py` its figure of accuracy against
-  size from the same rows into `assets/` with headless Chrome. The scatter shows only the models in `SHOWN` and each
-  company's best API under `CUT`, so that its labels stay readable.
+  `benchmarks/scatter.py` draws the README's figure of accuracy against size from the same rows into `assets/`, with
+  headless Chrome through `benchmarks/figure.py`. It shows only the models in `SHOWN` and each company's best API
+  under `CUT`, so that its labels stay readable.
 - `tests/`: one `test_<module>.py` per module tested. Data, runs, checkpoints and audio stay out of Git.
 - `huggingface/README.md`: the card of the Hugging Face repository.
 - `assets/`: the README's images. The banner, the icon for the repository's social image, the badges and the
