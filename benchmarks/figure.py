@@ -1,4 +1,4 @@
-"""What the README's figures share: a page rendered into assets/ by headless Chrome (CHROME, or its macOS location),
+"""What the benchmark figures share: a page rendered into assets/ by headless Chrome (CHROME, or its macOS location),
 and a model's size from the parameters the tables give."""
 import os
 import subprocess

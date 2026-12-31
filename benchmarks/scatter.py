@@ -1,5 +1,5 @@
 """Draw assets/benchmarks-size.png: CER strict on asr-ja-bench v2.0 against model size for the open models of the
-README's whole-utterance table and the streaming models under CUT, one of each family, with the cloud APIs, whose
+whole-utterance table and the streaming models under CUT, one of each family, with the cloud APIs, whose
 sizes are not published, in a panel of their own (each company's most accurate one). Rendered by figure.screenshot;
 the labels are placed in the page so that none overlaps another or a point.
 
@@ -7,7 +7,7 @@ the labels are placed in the page so that none overlaps another or a point.
 import json
 
 from figure import millions, screenshot, size
-from table import SAME_FAMILY, in_readme, rows
+from table import SAME_FAMILY, listed, rows
 
 WIDTH, HEIGHT = 1200, 900
 CUT = 12.0
@@ -20,7 +20,7 @@ STREAMED = {"tinyasr-ja"}
 def shown(e):
     if e["mode"] == "stream":
         return float(e["cer"]["weighted_strict"]) < CUT and e["key"] not in SAME_FAMILY
-    return in_readme(e) and e["key"] not in STREAMED
+    return listed(e) and e["key"] not in STREAMED
 
 
 def points():

@@ -1,6 +1,6 @@
-"""Draw assets/benchmarks-noise.png and print the README's noise table from noise.csv and haas-ja-v1.5-noise.csv: CER
-strict on asr-ja-noise-bench v1.0 against the signal-to-noise ratio, each ratio the mean over its five noises, for
-streaming models and for the whole utterance. Rendered by figure.screenshot.
+"""Draw assets/benchmarks-noise.png from noise.csv and haas-ja-v1.5-noise.csv: CER strict on asr-ja-noise-bench v1.0
+against the signal-to-noise ratio, each ratio the mean over its five noises, for streaming models and for the whole
+utterance. Rendered by figure.screenshot. Its table (table) is written into docs/benchmarks.md by table.py.
 
   python benchmarks/noise.py"""
 import csv
@@ -127,7 +127,6 @@ def table(rows, haas):
 def main():
     rows, (haas,) = read("noise.csv"), read("haas-ja-v1.5-noise.csv")
     screenshot(figure(rows, haas), "benchmarks-noise.png", WIDTH, HEIGHT)
-    print(table(rows, haas))
 
 
 if __name__ == "__main__":

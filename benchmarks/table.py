@@ -1,22 +1,25 @@
-"""Print the README's asr-ja-bench v2.0 tables from the CSVs beside this file: Haas-ja-v1.5's card for the models
-its table has and for its own streaming, measured.csv for the others, and chibi-asr-v2.csv for this model. On the
-whole utterance the README lists only the open models under 10% and those up to 300M parameters under 12%, one of each
-family (in_readme); --all prints every model, the cloud APIs included.
+"""Write docs/benchmarks.md from the CSVs beside this file: the asr-ja-bench v2.0 tables and their notes, from
+Haas-ja-v1.5's card for the models its table has and for its own streaming, measured.csv for the others and
+chibi-asr-v2.csv for this model, and the noise table (noise.table). On the whole utterance the tables list only the
+open models under 10% and those up to 300M parameters under 12%, one of each family (listed); --all prints the
+tables of every model, the cloud APIs included, instead of writing the file.
 
   python benchmarks/table.py [--all]"""
 import csv
 import sys
 from pathlib import Path
 
+import noise
 from figure import millions, size
 
 HERE = Path(__file__).resolve().parent
+DOC = HERE.parent / "docs/benchmarks.md"
 # Our own runs of models Haas's table has, made to check the measurement against it; the table gives Haas's figures.
 CHECKS = {"kanaria", "kanaria-v1.0-example", "parakeet-tdt_ctc-0.6b-ja"}
 NAMES = {"tinyasr-ja": "TinyASR ja", "tinyasr-ja-stream": "TinyASR ja", "chibi-asr-0.1.0": "chibi-asr 0.1.0",
          "chibi-asr-0.1.0-stream": "chibi-asr 0.1.0", "nemotron-3.5-asr-streaming-0.6b-full":
          "nemotron-3.5-asr-streaming-0.6b, offline"}
-# Models left out of the README's whole-utterance table and its figure because a more accurate one of their family is
+# Models left out of the whole-utterance table and the figure because a more accurate one of their family is
 # there, so that both stay readable; the streaming table lists every streaming model.
 SAME_FAMILY = {"Haas-ja-v1.0": "Haas-ja-v1.5", "Cohere Transcribe 2.0 nano": "Cohere Transcribe 2.0",
                "Granite-Speech 5.0-2b": "Granite-Speech 5.0 470m TurboCTC", "Qwen3-ASR 0.6B": "Qwen3-ASR 1.7B",
@@ -96,8 +99,8 @@ def table(entries, notes):
     return "\n".join(lines)
 
 
-def in_readme(e):
-    """Whether the README shows an open model: under 10%, or up to 300M parameters under 12%, and none of SAME_FAMILY."""
+def listed(e):
+    """Whether the tables show an open model: under 10%, or up to 300M parameters under 12%, and none of SAME_FAMILY."""
     if e["ours"]:
         return True
     if e["params"] == "API" or e["key"] in SAME_FAMILY:
@@ -106,15 +109,59 @@ def in_readme(e):
     return cer < 10 or (size(e["params"]) <= 300e6 and cer < 12)
 
 
-def main(every):
+def tables(every):
     entries, notes = rows(), {}
-    print("### Streaming\n")
-    print(table([e for e in entries if e["mode"] == "stream"], notes))
-    print("\n### Whole utterance\n")
-    print(table([e for e in entries if e["mode"] == "full" and (every or in_readme(e))], notes))
-    print("\n† Measured here; the other models' figures are from Haas-ja-v1.5's card.\n")
-    for key, n in notes.items():
-        print(f"{n}. {NOTES[key]}")
+    out = ["### Streaming\n", table([e for e in entries if e["mode"] == "stream"], notes),
+           "\n### Whole utterance\n",
+           table([e for e in entries if e["mode"] == "full" and (every or listed(e))], notes),
+           "\n† Measured here; the other models' figures are from Haas-ja-v1.5's card.\n"]
+    out += [f"{n}. {NOTES[key]}" for key, n in notes.items()]
+    return "\n".join(out)
+
+
+PAGE = """<!-- Written by benchmarks/table.py from the CSVs in benchmarks/: change those and run it again. -->
+
+# Benchmarks
+
+## asr-ja-bench
+
+Accuracy is the character error rate on [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench)
+v2.0 (19,817 utterances from eight sets, 25.6 hours), scored with [jacer](https://github.com/third-intelligence/jacer)
+1.2 as [Haas-ja-v1.5's card](https://huggingface.co/third-intelligence/Haas-ja-v1.5) scores it: CER strict weighted
+by hours, flex in parentheses, which accepts a word in kanji or in kana, and kana, which compares the readings.
+chibi-asr-v2's figures are the released package's, with beam search of 8 and fillers written, after the development
+sets had fixed every setting; greedy search gives 8.99% streaming and 7.17% on the whole utterance. The other models'
+figures are from Haas-ja-v1.5's card where it has them, and those marked † were run here as their cards show.
+The whole-utterance table lists the open models under 10% and those up to 300M parameters under 12%, one model of
+each family. [benchmarks/](../benchmarks/) has each model's revision and decoding, and
+`python benchmarks/table.py --all` prints every model, the cloud APIs included.
+
+<img src="../assets/benchmarks-size.png" alt="CER strict on asr-ja-bench v2.0 against the number of parameters, for the open models under 10%, those up to 300M parameters under 12%, and the cloud APIs" width="920">
+
+{tables}
+
+## Noise
+
+[asr-ja-noise-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-noise-bench) v1.0 reads 2,500 clips of
+JSUT, JVNV and JVS clean and mixed with five noises (cafe, domestic, music, urban and white) at six signal-to-noise
+ratios, 31 conditions in all, scored as above. Each ratio below is the mean over the five noises, and the last column
+is the mean over the 30 noisy conditions. The other models are those near chibi-asr-v2's accuracy, run here as for
+asr-ja-bench, with Kanaria's v1.0 example; Haas-ja-v1.5's figures are from its card, which gives clean, 0 dB and the
+mean only. [benchmarks/noise.csv](../benchmarks/noise.csv) has every condition.
+
+<img src="../assets/benchmarks-noise.png" alt="CER strict on asr-ja-noise-bench v1.0 against the signal-to-noise ratio, streaming and on the whole utterance" width="920">
+
+{noise}
+"""
+
+
+def main(every):
+    if every:
+        print(tables(True))
+        return
+    rows_, (haas,) = noise.read("noise.csv"), noise.read("haas-ja-v1.5-noise.csv")
+    DOC.parent.mkdir(exist_ok=True)
+    DOC.write_text(PAGE.replace("{tables}", tables(False)).replace("{noise}", noise.table(rows_, haas)))
 
 
 if __name__ == "__main__":

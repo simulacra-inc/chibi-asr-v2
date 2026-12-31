@@ -63,8 +63,9 @@ utterances from eight sets), scored with [jacer](https://github.com/third-intell
 the sets weighted by their hours, with CER flex in parentheses and CER kana beside it. chibi-asr-v2's settings were
 fixed on development sets before it was scored, and its figures are the released package's, with beam search of 8 and
 fillers written. The figures of the models in Haas-ja-v1.5's table, and of its streaming, are from its card; the
-others were measured by us, each decoded as its card shows. The GitHub repository has every model, the notes on how
-each was run, and figures.
+others were measured by us, each decoded as its card shows. The GitHub repository has the notes on how each model
+was run and the figures in [docs/benchmarks.md](https://github.com/simulacra-inc/chibi-asr-v2/blob/main/docs/benchmarks.md), and every model's results in
+[benchmarks/](https://github.com/simulacra-inc/chibi-asr-v2/tree/main/benchmarks).
 
 Streaming:
 
@@ -103,7 +104,8 @@ figure is from its card's figure of results against latency, which gives 5.91% a
 
 With noise, on [asr-ja-noise-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-noise-bench) v1.0, the
 mean CER strict over its 30 noisy conditions is 8.92% streaming and 7.52% on the whole utterance (7.37% and 6.49%
-clean), and 14.11% and 10.53% at 0 dB. The GitHub repository compares it there with nine other models.
+clean), and 14.11% and 10.53% at 0 dB. [docs/benchmarks.md](https://github.com/simulacra-inc/chibi-asr-v2/blob/main/docs/benchmarks.md) compares it there with nine
+other models.
 
 ## Training data
 
