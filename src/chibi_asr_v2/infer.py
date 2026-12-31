@@ -10,6 +10,8 @@
 
 Samples are floats in -1..1. Both take the same options, and config.json gives each one left out: `beam` (1 is greedy
 search), `blank_penalty`, `words` (display strings to prefer), `word_score` and `fillers` (whether they are written).
+Left out, the filler tokens are dropped, and so is a filler spelled in ordinary characters where its token would stand:
+at the start of the text or after 、, 。, ？ or ！, followed by its own 、 (see without_fillers).
 
 Each stage is also a method of the Recognizer, without a batch dimension, for another implementation to compare with:
 log_mel, encode (with full context: the convolutions, every stack and the encoder's output), chunks (the same for each
@@ -17,6 +19,7 @@ chunk of the streaming encoder), predict and join. Both modes read `decoding.tai
 recognize appends them to the samples as zeros, and a stream to the log-mel, as that of digital silence.
 """
 import math
+import re
 from dataclasses import dataclass
 
 import numpy as np
@@ -103,6 +106,18 @@ class Stream:
         return self.rec.text(self.tokens, self.fillers)
 
 
+# The labels gave a filler its token only where the transcript without fillers was the verbatim one with them taken
+# out, so the model also spells fillers in characters, mostly while streaming (seen 2026-12-31 on synthesized speech).
+# Only where a token could stand is a spelled one dropped: あの before a noun, or ええ for yes, stays.
+FILLER_BEFORE = "、。？！"
+
+
+def without_fillers(text, fillers):
+    """`text` without the spelled `fillers` that open it or follow FILLER_BEFORE, however many in a row."""
+    spelled = "|".join(re.escape(f) for f in sorted(fillers, key=len, reverse=True))
+    return re.sub(f"(?:^|(?<=[{FILLER_BEFORE}]))(?:{spelled})+", "", text)
+
+
 class Recognizer:
     def __init__(self, config, model, device="cpu"):
         self.config, self.model, self.device = config, model.to(device), torch.device(device)
@@ -110,8 +125,10 @@ class Recognizer:
 
     def text(self, tokens, fillers=None):
         fillers = self.config.decoding.write_fillers if fillers is None else fillers
-        shown = (self.config.tokens[t] for t in tokens)
-        return "".join(t for t in shown if fillers or t not in self.config.fillers)
+        shown = [self.config.tokens[t] for t in tokens]
+        if fillers:
+            return "".join(shown)
+        return without_fillers("".join(t for t in shown if t not in self.config.fillers), self.config.fillers)
 
     def samples(self, samples):
         x = torch.as_tensor(samples)

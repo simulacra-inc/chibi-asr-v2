@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 import torch
 
+from chibi_asr_v2.infer import without_fillers
 from chibi_asr_v2.words import token_ids
 
 
@@ -76,6 +77,15 @@ def test_fillers_are_written_or_left_out(tiny):
     assert tiny.text(tokens, fillers=True) == "えー、あえー、い"
     assert tiny.text(tokens, fillers=False) == "あい"
     assert token_ids("あい", tiny.config.tokens) == [2, 3]
+
+
+def test_a_spelled_filler_is_left_out_only_where_its_token_could_stand():
+    fillers = ["えー、", "あの、", "あのー、"]
+    assert without_fillers("あの、あのー、今日は、えー、晴れ。えー、", fillers) == "今日は、晴れ。"
+    assert without_fillers("あの、本を読んだ", fillers) == "本を読んだ"
+    assert without_fillers("その本の、あの店で", fillers) == "その本の、あの店で"
+    assert without_fillers("見たあの、店", fillers) == "見たあの、店"
+    assert without_fillers("えー", fillers) == "えー"
 
 
 def test_settings_come_from_the_config_and_a_missing_one_is_refused(tiny):
