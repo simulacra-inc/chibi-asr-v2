@@ -1,5 +1,5 @@
 """Draw the README's two asr-ja-bench v2.0 figures into assets/, in the style of chibi-asr's: streaming models, and
-open models up to 300M parameters on the whole utterance, each in order of size with this model's bar in blue.
+open models up to 300M parameters on the whole utterance, each from the lowest CER with this model's bar in blue.
 Rendered by headless Chrome (CHROME, or its macOS location).
 
   python benchmarks/figure.py"""
@@ -27,7 +27,7 @@ def size(params):
 def page(title, footer, entries):
     top = max(float(e["cer"]["weighted_strict"]) for e in entries)
     lines = []
-    for e in sorted(entries, key=lambda e: size(e["params"])):
+    for e in sorted(entries, key=lambda e: float(e["cer"]["weighted_strict"])):
         cer = float(e["cer"]["weighted_strict"])
         cls, name = " ours" if e["ours"] else "", html.escape(SHORT.get(e["key"], e["label"]))
         lines.append(f'<div class="row{cls}"><span class="name">{name}</span>'
@@ -66,10 +66,10 @@ def render(name, title, footer, entries):
 def main():
     entries = rows()
     render("benchmarks-streaming.png", "Streaming: CER strict on asr-ja-bench v2.0 (%, lower is better)",
-           f"{FOOT} · the final text of streaming · models in order of size",
+           f"{FOOT} · the final text of streaming",
            [e for e in entries if e["mode"] == "stream"])
     render("benchmarks-whole.png", "Whole utterance: CER strict on asr-ja-bench v2.0 (%, lower is better)",
-           f"{FOOT} · open models up to 300M parameters, in order of size",
+           f"{FOOT} · open models up to 300M parameters",
            [e for e in entries if e["mode"] == "full" and e["params"] != "API" and size(e["params"]) <= 300e6])
 
 
