@@ -39,26 +39,27 @@ def rows():
     out = []
     for r in read("haas-ja-v1.5-card.csv"):
         open_ = repos.get(r["model"])
-        name = (f"[{r['model']}](https://huggingface.co/{open_['repo']})" if open_
-                else f"{r['model']}, {r['organization']}")
-        out.append(dict(key=r["model"], name=name, params=open_["params"] if open_ else "API", mode="full", ours=False,
-                        haas=True, cer=r))
+        out.append(dict(key=r["model"], label=r["model"] if open_ else f"{r['model']}, {r['organization']}",
+                        url=f"https://huggingface.co/{open_['repo']}" if open_ else None,
+                        params=open_["params"] if open_ else "API", mode="full", ours=False, haas=True, cer=r))
     for r in read("measured.csv"):
         if r["model"] in CHECKS:
             continue
-        name = f"[{NAMES.get(r['model'], r['repo'].split('/')[1])}](https://huggingface.co/{r['repo']})"
-        out.append(dict(key=r["model"], name=name, params=r["params"], mode=r["mode"], ours=False, haas=False, cer=r))
+        out.append(dict(key=r["model"], label=NAMES.get(r["model"], r["repo"].split("/")[1]),
+                        url=f"https://huggingface.co/{r['repo']}", params=r["params"], mode=r["mode"], ours=False,
+                        haas=False, cer=r))
     for r in read("chibi-asr-v2.csv"):
         if r["decoding"] == "beam8":
-            out.append(dict(key="chibi-asr-v2", name="**chibi-asr-v2**", params="29.0M", mode=r["mode"], ours=True,
-                            haas=False, cer=r))
+            out.append(dict(key="chibi-asr-v2", label="chibi-asr-v2", url=None, params="29.0M", mode=r["mode"],
+                            ours=True, haas=False, cer=r))
     return out
 
 
 def table(entries, notes):
     lines = ["| Model | Parameters | CER, strict (flex) | CER, kana |", "|---|---:|---:|---:|"]
     for e in sorted(entries, key=lambda e: float(e["cer"]["weighted_strict"])):
-        name = e["name"] + ("" if e["haas"] or e["ours"] else "†")
+        name = f"[{e['label']}]({e['url']})" if e["url"] else f"**{e['label']}**" if e["ours"] else e["label"]
+        name += "" if e["haas"] or e["ours"] else "†"
         if e["key"] in NOTES:
             notes.setdefault(e["key"], len(notes) + 1)
             name += f"<sup>{notes[e['key']]}</sup>"

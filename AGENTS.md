@@ -22,7 +22,8 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
 - `benchmarks/measured.csv`: the models that table leaves out, measured by us on asr-ja-bench v2.0 with jacer 1.2.0,
   with each model's repository, revision, parameters, mode and decoding.
 - `benchmarks/chibi-asr-v2.csv`: this model's one scoring, each decoding streaming and with full context.
-- `benchmarks/table.py`: prints the README's tables and their notes from these CSVs.
+- `benchmarks/table.py`: prints the README's tables and their notes from these CSVs; `benchmarks/figure.py` draws its
+  two figures from the same rows into `assets/` with headless Chrome.
 - `tests/`: one `test_<module>.py` per module tested. Data, runs, checkpoints and audio stay out of Git.
 - `huggingface/README.md`: the card of the Hugging Face repository.
 
