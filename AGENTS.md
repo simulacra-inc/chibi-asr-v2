@@ -30,7 +30,9 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
   with each model's repository, revision, parameters, mode and decoding.
 - `benchmarks/chibi-asr-v2.csv`: this model's one scoring, each decoding streaming and with full context.
 - `benchmarks/table.py`: prints the README's tables and their notes from these CSVs; `benchmarks/figure.py` draws its
-  two figures from the same rows into `assets/` with headless Chrome.
+  two bar charts and `benchmarks/scatter.py` its figure of accuracy against size from the same rows into `assets/`
+  with headless Chrome. The scatter shows only the models in `SHOWN` and each company's best API under `CUT`, so that
+  its labels stay readable; the tables list every model.
 - `tests/`: one `test_<module>.py` per module tested. Data, runs, checkpoints and audio stay out of Git.
 - `huggingface/README.md`: the card of the Hugging Face repository.
 
