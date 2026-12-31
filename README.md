@@ -1,7 +1,26 @@
-# chibi-asr-v2
+<p align="center"><img src="assets/banner.png" alt="chibi-asr-v2" width="768"></p>
 
-A small streaming Japanese speech recognizer: 16 kHz audio to its display text, written while the speaker talks, 320 ms
-at a time, with fillers that can be left out and words a user registers. It has 25.0M parameters.
+<p align="center">A small streaming Japanese speech recognizer: 16 kHz audio to its display text, 320 ms at a time.</p>
+
+<p align="center">
+  <a href="#benchmarks">Benchmarks</a> · <a href="#install">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#training">Training</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="assets/badges/license.svg"></a>
+  <img alt="Parameters: 25.0M" src="assets/badges/parameters.svg">
+  <img alt="Streaming: 320 ms chunks" src="assets/badges/streaming.svg">
+  <img alt="Weights: 100 MB float32" src="assets/badges/weights.svg">
+  <img alt="Python 3.11" src="assets/badges/python.svg">
+</p>
+
+chibi-asr-v2 writes what a speaker says while they are talking: it reads the audio 320 ms at a time and gives the text
+so far after each chunk. The same weights also read a whole utterance at once, with full context. Fillers such as えー
+and あの can be written or left out, and words a user registers, such as names, are preferred. Noise, music and
+reverberation were mixed into its training audio. It succeeds [chibi-asr](https://github.com/simulacra-inc/chibi-asr)
+with another network, a Zipformer transducer, and writes the display text only, without the reading in kana.
+
+The weights are on Hugging Face at [simulacra-inc/chibi-asr-v2](https://huggingface.co/simulacra-inc/chibi-asr-v2).
 
 ## Benchmarks
 
@@ -113,3 +132,145 @@ accurate cloud API; the other two figures show every streaming model and every o
 6. The card's offline example, whose attention stays chunked with 320 ms of lookahead.
 7. The card's example on the whole utterance (the card gives no code for streaming), which stops at 6.5 tokens per second of audio and so cuts some texts short.
 8. Whisper tiny and base often repeat a sound until their token limit.
+
+### Fillers
+
+Six fillers have tokens of their own: えー、, あの、, あのー、, えっと、, えーと、 and ええと、. With fillers left out, the
+recognizer drops these tokens, and the text reads as if they had not been said. The labels gave a filler its token
+only where it could be removed cleanly, so the model sometimes writes a filler in ordinary characters instead, and
+such a filler stays in the text. With fillers left out, beam search of 8 gives 8.64% streaming and 7.05% on the whole
+utterance, against 8.58% and 6.96% with them written.
+
+### Registered words
+
+A registered word gets a bonus for each of its characters while a hypothesis of beam search spells it, as icefall's
+ContextGraph gives one, and a hypothesis that leaves the word halfway loses what it got. It was checked on the two
+development sets, with the proper nouns of their references registered (200 words for Common Voice 17 and 110 for
+Lux). Streaming with beam search of 8, the share of those words in the references that the text also had rose from
+70.0% to 84.8% on Common Voice 17 and from 72.2% to 91.0% on Lux, and CER fell from 17.59% to 17.24% and from 12.24% to
+11.75%. With only the other set's words registered, none of which are spoken, CER rose from 17.59% to 17.74% and from
+12.24% to 12.32%: a registered word that was not said is sometimes written where something sounds like it, short words
+of two or three characters more often than longer ones. The bonus, 1.5 a character for beam search of 8 and 1.0 for 4,
+was chosen on these same sets, so its effect on other words and audio may be smaller.
+
+## Architecture
+
+<p align="center"><img src="assets/architecture.png" alt="The network of chibi-asr-v2" width="900"></p>
+
+The audio becomes an 80-bin log-mel spectrogram every 10 ms, and three convolutions and a ConvNeXt block shorten it to
+a frame every 20 ms. A causal Zipformer encoder reads it in six stacks of two layers, each stack at its own frame rate,
+from a frame every 20 ms to one every 160 ms, and gives a frame every 40 ms. The transducer's joiner combines each frame
+with a stateless predictor, which looks at the last two tokens written, into scores for 4,935 tokens: 4,927 characters,
+a blank, an unknown token and the six fillers. The search writes tokens from those scores, with greedy search or beam
+search; it also adds the bonus of registered words, and it leaves the filler tokens out when asked.
+
+Streaming, the encoder reads 320 ms chunks, and its attention sees the chunk and the 2.56 s before it while its
+convolutions see only the chunk and the past; the first text comes after 465 ms of audio. On a whole utterance it reads
+everything at once with full context. One model was trained for both, with chunks of 320 ms, 640 ms, 1.28 s and the
+whole utterance.
+
+## Requirements
+
+- Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Recognition needs PyTorch, NumPy and safetensors, and a
+  CPU is enough.
+
+## Install
+
+```sh
+git clone https://github.com/simulacra-inc/chibi-asr-v2.git
+cd chibi-asr-v2
+uv sync
+```
+
+## Quick start
+
+A checkpoint is a folder with `model.safetensors` and `config.json`. The released one is downloaded with the
+[Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli):
+
+```sh
+hf download simulacra-inc/chibi-asr-v2 model.safetensors config.json --local-dir runs/base
+```
+
+```python
+import chibi_asr_v2
+
+rec = chibi_asr_v2.load("runs/base")
+print(rec.recognize(samples).text)                  # a whole utterance: 16 kHz float samples in -1..1
+print(rec.recognize(samples, fillers=False).text)   # without the filler tokens
+
+s = rec.stream(words=["聖徳太子"])                   # registered words are preferred
+for block in blocks:                                # any number of samples at a time
+    for text in s.accept(block):                    # the text so far, after each 320 ms chunk
+        print(text)
+print(s.finish())                                   # the text of all the audio
+```
+
+Both take `beam` (1 is greedy search; 8 by default), `blank_penalty`, `words`, `word_score` and `fillers`, and
+`config.json` gives the value of each one left out: the blank penalty chosen for each beam and mode on the
+development sets, and the bonus of registered words. Beam search may still change its last words with later chunks;
+greedy search only adds to the text, and its joiner costs an eighth of beam search's.
+
+## Command line
+
+```sh
+uv run chibi-asr-v2 recognize runs/base a.wav                          # the whole utterance
+uv run chibi-asr-v2 recognize runs/base a.wav --stream --partial       # 320 ms at a time, printing each change
+uv run chibi-asr-v2 recognize runs/base a.wav --words words.txt --no-fillers
+```
+
+The audio is 16 kHz mono WAV of 16 bits. `--beam`, `--blank-penalty` and `--word-score` set the search, and
+`--words` reads a file of words to prefer, one a line. `chibi-asr-v2 convert` made the released folder from the
+training checkpoint.
+
+## Training
+
+The training ran once, in a private lab, with data added while it ran, so it is described here rather than shipped
+as code.
+
+The audio is [ReazonSpeech v2](https://huggingface.co/datasets/reazon-research/reazonspeech), and from the third epoch
+also the Japanese part of [YODAS 3.1](https://huggingface.co/datasets/espnet/yodas3.1). The labels are
+[Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5)'s transcripts of that audio in its verbatim
+style, which keeps fillers. Where its intended style, which leaves them out, equals the verbatim text without its
+fillers, those fillers became filler tokens; elsewhere they stayed ordinary characters.
+
+The augmentation runs on the GPU: speed and volume, silence before and after the speech, noise and music from MUSAN,
+simulated rooms, computed reverberation, synthetic noise, the speech of other utterances, a limited band and
+SpecAugment. With all of it from the first step, the transducer kept writing only blanks, so the training began
+without augmentation and raised its strength over the steps that followed. The loss is k2's pruned RNN-T loss with an
+auxiliary CTC loss of weight 0.2, and each batch takes one of the four chunk sizes, with 1.28 s, 2.56 s, 5.12 s or all
+of the past as left context.
+
+It trained for six epochs on six AWS g6e.xlarge instances, an NVIDIA L40S each, and ended on December 31, 2026, at step
+131,723, having seen about 220,000 hours of audio. Every choice after that was made on two development sets, 1,024
+utterances of Common Voice 17's development set and 424 of the Lux Japanese Speech Corpus, clean and with noise and
+rooms, some of which the training never heard: the released weights are the average from the end of the fifth epoch to the end of
+the sixth, and each beam's blank penalties for streaming and for the whole utterance are those that gave the lowest
+CER on the clean sets. asr-ja-bench was scored after all of them were fixed.
+
+## Acknowledgements
+
+- The training audio is [ReazonSpeech v2](https://huggingface.co/datasets/reazon-research/reazonspeech), used under
+  Article 30-4 of the Japanese Copyright Act and not redistributed, and the Japanese part of
+  [YODAS 3.1](https://huggingface.co/datasets/espnet/yodas3.1) (CC BY 4.0).
+- The labels are the transcripts of [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5)
+  (Apache-2.0).
+- The augmentation mixes in the noise and music of [MUSAN](https://www.openslr.org/17/) (CC BY 4.0) and the simulated
+  room impulse responses of [OpenSLR 28](https://www.openslr.org/28/) (Apache-2.0).
+- The development sets are [Common Voice 17](https://commonvoice.mozilla.org/) (CC0) and the
+  [Lux Japanese Speech Corpus](https://huggingface.co/datasets/Lami/Lux-Japanese-Speech-Corpus) (CC BY 4.0), with the
+  noise of [DEMAND](https://zenodo.org/records/1227121) (CC BY 4.0) and the measured room impulse responses of
+  OpenSLR 28.
+- The network, the loss and the registered words follow [icefall](https://github.com/k2-fsa/icefall) and
+  [k2](https://github.com/k2-fsa/k2) (Apache-2.0): Zipformer2, the pruned RNN-T loss and ContextGraph.
+- The benchmarks use [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v2.0 with
+  [JSUT](https://sites.google.com/site/shinnosuketakamichi/publication/jsut),
+  [JVNV](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvnv_corpus) (CC BY-SA 4.0),
+  [JVS](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvs_corpus) (CC BY-SA 4.0),
+  [TEDxJP-10K](https://github.com/laboroai/TEDxJP-10K) (Apache-2.0), [FLEURS](https://huggingface.co/datasets/google/fleurs)
+  (CC BY 4.0) and [SpeechBSD](https://github.com/ku-nlp/speechBSD) (CC BY-NC-SA 4.0), are scored with
+  [jacer](https://github.com/third-intelligence/jacer) (Apache-2.0), take the other models' figures from
+  Haas-ja-v1.5's card where it has them, and compare with the models in the tables, each under its own license.
+
+## License
+
+The code and the weights are under the Apache License 2.0 ([LICENSE](LICENSE)).

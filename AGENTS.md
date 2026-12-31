@@ -37,6 +37,8 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
   its labels stay readable; the tables list every model.
 - `tests/`: one `test_<module>.py` per module tested. Data, runs, checkpoints and audio stay out of Git.
 - `huggingface/README.md`: the card of the Hugging Face repository.
+- `assets/`: the README's images. The banner, the icon for the repository's social image, the badges and the
+  architecture diagram were made once by hand; the benchmark figures come from `benchmarks/`.
 
 ## Checkpoints
 
