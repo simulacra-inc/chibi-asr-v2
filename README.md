@@ -1,7 +1,7 @@
 # chibi-asr-v2
 
 A small streaming Japanese speech recognizer: 16 kHz audio to its display text, written while the speaker talks, 320 ms
-at a time, with fillers that can be left out and words a user registers. It has 29.0M parameters.
+at a time, with fillers that can be left out and words a user registers. It has 25.0M parameters.
 
 ## Benchmarks
 
@@ -28,7 +28,7 @@ example, run the same way, came within 0.02 points of Haas's figures. Each model
 
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
-| **chibi-asr-v2** | 29.0M | **8.58 (6.34)** | **4.15** |
+| **chibi-asr-v2** | 25.0M | **8.58 (6.34)** | **4.15** |
 | [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja)† | 112.9M | 9.18 (6.98) | 4.86 |
 | [nemotron-3.5-asr-streaming-japanese](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese)†<sup>1</sup> | 626.6M | 9.89 (7.42) | 4.44 |
 | [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja)† | 27.0M | 10.87 (8.66) | 5.80 |
@@ -61,7 +61,7 @@ example, run the same way, came within 0.02 points of Haas's figures. Each model
 | Universal-3.6 Pro, AssemblyAI | API | 6.58 (4.35) | 2.85 |
 | [Nemotron 3.5 Transcribe 30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | 33.70B | 6.59 (4.35) | 3.49 |
 | Voxtral Mini Transcribe 3, Mistral | API | 6.81 (4.65) | 3.34 |
-| **chibi-asr-v2** | 29.0M | **6.96 (4.73)** | **3.02** |
+| **chibi-asr-v2** | 25.0M | **6.96 (4.73)** | **3.02** |
 | GPT-4o Transcribe, OpenAI | API | 6.99 (4.78) | 3.80 |
 | [Whisper large-v3](https://huggingface.co/openai/whisper-large-v3) | 1.54B | 7.12 (4.89) | 3.35 |
 | [Parakeet TDT+CTC 0.6B (ja)](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 622.5M | 7.15 (3.76) | 2.79 |

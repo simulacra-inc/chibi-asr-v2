@@ -50,7 +50,7 @@ def rows():
                         haas=False, cer=r))
     for r in read("chibi-asr-v2.csv"):
         if r["decoding"] == "beam8":
-            out.append(dict(key="chibi-asr-v2", label="chibi-asr-v2", url=None, params="29.0M", mode=r["mode"],
+            out.append(dict(key="chibi-asr-v2", label="chibi-asr-v2", url=None, params="25.0M", mode=r["mode"],
                             ours=True, haas=False, cer=r))
     return out
 
