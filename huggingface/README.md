@@ -56,8 +56,9 @@ print(s.finish())
 Character error rate on [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v2.0 (19,817
 utterances from eight sets), scored with [jacer](https://github.com/third-intelligence/jacer) 1.2 as
 [Haas-ja-v1.5's card](https://huggingface.co/third-intelligence/Haas-ja-v1.5) scores it: CER strict, the mean over
-the sets weighted by their hours, with CER flex in parentheses and CER kana beside it. chibi-asr-v2 was scored once,
-with beam search of 8 and fillers written. Haas-ja-v1.5's figures and Kanaria's are from Haas-ja-v1.5's card; the
+the sets weighted by their hours, with CER flex in parentheses and CER kana beside it. chibi-asr-v2's settings were
+fixed on development sets before it was scored, and its figures are the released package's, with beam search of 8 and
+fillers written. Haas-ja-v1.5's figures and Kanaria's are from Haas-ja-v1.5's card; the
 others were measured by us, each decoded as its card shows. The GitHub repository has every model, the notes on how
 each was run, and figures.
 
@@ -66,7 +67,7 @@ Streaming:
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
 | [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5), 0.80 s latency | 629.0M | 5.55 | – |
-| **chibi-asr-v2**, about 0.45 s latency | 25.0M | **8.58 (6.34)** | **4.15** |
+| **chibi-asr-v2**, about 0.45 s latency | 25.0M | **8.60 (6.36)** | **4.16** |
 | [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | 112.9M | 9.18 (6.98) | 4.86 |
 | [nemotron-3.5-asr-streaming-japanese](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese) | 626.6M | 9.89 (7.42) | 4.44 |
 | [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja) | 27.0M | 10.87 (8.66) | 5.80 |
@@ -77,7 +78,7 @@ The whole utterance, open models up to 300M parameters:
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria) | 263.3M | 6.35 (3.99) | 2.70 |
-| **chibi-asr-v2** | 25.0M | **6.96 (4.73)** | **3.02** |
+| **chibi-asr-v2** | 25.0M | **6.95 (4.73)** | **3.02** |
 | [reazonspeech-k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 159.3M | 7.28 (4.20) | 3.09 |
 | [japanese-zipformer-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-zipformer-base-k2-rs35kh) | 96.5M | 10.37 (7.86) | 7.70 |
 | [whisper-ja-51M](https://huggingface.co/efwkjn/whisper-ja-51M) | 51.4M | 10.90 (8.53) | 5.70 |

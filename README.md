@@ -28,10 +28,11 @@ Accuracy is the character error rate on [asr-ja-bench](https://huggingface.co/da
 v2.0 (19,817 utterances from eight sets, 25.6 hours), scored with [jacer](https://github.com/third-intelligence/jacer)
 1.2 as [Haas-ja-v1.5's card](https://huggingface.co/third-intelligence/Haas-ja-v1.5) scores it: CER strict, the mean
 over the sets weighted by their hours, with flex in parentheses, which accepts a word in kanji or in kana, and kana,
-which compares the readings. chibi-asr-v2 was scored once, after the development sets had fixed its decodings; its
-figures are beam search with 8 candidates and fillers written. Streaming, it reads 320 ms at a time and writes the text
-as the speaker talks; on the whole utterance, it reads all of it with full context. Greedy search, whose joiner costs
-an eighth of beam search's, gives 8.97% streaming and 7.19% on the whole utterance.
+which compares the readings. The development sets fixed chibi-asr-v2's decodings and every other setting before it
+was scored, and its figures are those of the released package: beam search with 8 candidates and fillers written.
+Streaming, it reads 320 ms at a time and writes the text as the speaker talks; on the whole utterance, it reads all of
+it with full context. Greedy search, whose joiner costs an eighth of beam search's, gives 8.99% streaming and 7.17% on
+the whole utterance.
 
 The other models' figures come from Haas-ja-v1.5's card where its table has them. The Japanese models it leaves out
 were run here (†), each decoded as its card shows at a pinned revision; Parakeet TDT-CTC 0.6B ja and Kanaria's v1.0
@@ -53,7 +54,7 @@ accurate cloud API; the other two figures show every streaming model and every o
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
 | [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5)<sup>1</sup> | 629.0M | 5.55 | – |
-| **chibi-asr-v2** | 25.0M | **8.58 (6.34)** | **4.15** |
+| **chibi-asr-v2** | 25.0M | **8.60 (6.36)** | **4.16** |
 | [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja)† | 112.9M | 9.18 (6.98) | 4.86 |
 | [nemotron-3.5-asr-streaming-japanese](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese)†<sup>2</sup> | 626.6M | 9.89 (7.42) | 4.44 |
 | [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja)† | 27.0M | 10.87 (8.66) | 5.80 |
@@ -86,7 +87,7 @@ accurate cloud API; the other two figures show every streaming model and every o
 | Universal-3.6 Pro, AssemblyAI | API | 6.58 (4.35) | 2.85 |
 | [Nemotron 3.5 Transcribe 30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | 33.70B | 6.59 (4.35) | 3.49 |
 | Voxtral Mini Transcribe 3, Mistral | API | 6.81 (4.65) | 3.34 |
-| **chibi-asr-v2** | 25.0M | **6.96 (4.73)** | **3.02** |
+| **chibi-asr-v2** | 25.0M | **6.95 (4.73)** | **3.02** |
 | GPT-4o Transcribe, OpenAI | API | 6.99 (4.78) | 3.80 |
 | [Whisper large-v3](https://huggingface.co/openai/whisper-large-v3) | 1.54B | 7.12 (4.89) | 3.35 |
 | [Parakeet TDT+CTC 0.6B (ja)](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 622.5M | 7.15 (3.76) | 2.79 |
@@ -137,9 +138,10 @@ accurate cloud API; the other two figures show every streaming model and every o
 
 Six fillers have tokens of their own: えー、, あの、, あのー、, えっと、, えーと、 and ええと、. With fillers left out, the
 recognizer drops these tokens, and the text reads as if they had not been said. The labels gave a filler its token
-only where it could be removed cleanly, so the model sometimes writes a filler in ordinary characters instead, and
-such a filler stays in the text. With fillers left out, beam search of 8 gives 8.64% streaming and 7.05% on the whole
-utterance, against 8.58% and 6.96% with them written.
+only where it could be removed cleanly, so the model sometimes writes a filler in ordinary characters instead, mostly
+while streaming. Left out too is such a filler where its token could stand: at the start of the text or after 、, 。, ？
+or ！, followed by its own 、. With fillers left out, beam search of 8 gives 8.81% streaming and 7.16% on the whole
+utterance, against 8.60% and 6.95% with them written.
 
 ### Registered words
 
