@@ -187,9 +187,11 @@ class Recognizer:
         return Beam(self.model, beam, blank_penalty, Dictionary(words, self.config.tokens, word_score))
 
     def recognize(self, samples, *, fillers=None, **options):
-        """A whole utterance, with full context. It should hold speech: on digital silence, or noise under about
-        -75 dBFS, beam search often writes a short interjection such as あっ！ (80 of 120 such stretches of 0.5 to 20 s
-        with a beam of 8, none with greedy search, 2026-12-31), which the padding brings and streaming does not."""
+        """A whole utterance, with full context. It should hold speech: of 120 stretches of 0.5 to 20 s, 40 each of
+        digital silence and of noise at -60 and -40 dBFS, beam search of 8 wrote a short interjection such as あっ！ on
+        80, which the padding brings, and greedy search on none (2026-12-31). A stream wrote a text on none of the
+        silent ones and on 20 of the noisy ones with a beam of 8, 16 with greedy search (speech.cpp's port, which
+        matched the package where both ran, 2027-01-01)."""
         search = self.search("full", **options)
         samples = self.samples(samples)
         tail = samples.new_zeros(self.config.decoding.tail * self.config.audio.hop)

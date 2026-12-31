@@ -165,9 +165,9 @@ print(s.finish())                                   # the text of all the audio
 Both take `beam` (1 is greedy search; 8 by default), `blank_penalty`, `words`, `word_score` and `fillers`, and
 `config.json` gives each one left out. Beam search may still change its last words with later chunks; greedy search
 only adds to the text, except that with fillers left out a spelled filler goes once its 、 comes, and its joiner costs
-an eighth of beam search's. `recognize` should be given speech, such as the stretches a voice activity detector finds:
-on audio with none, such as digital silence, its beam search often writes a short interjection such as あっ！.
-Streaming and greedy search do not.
+an eighth of beam search's. `recognize` and a stream should be given speech, such as the stretches a voice activity detector finds. On audio with
+none, `recognize`'s beam search often writes a short interjection such as あっ！, on digital silence as on faint noise,
+and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing on such audio.
 
 ## Command line
 

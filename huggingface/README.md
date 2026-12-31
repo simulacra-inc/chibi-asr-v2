@@ -51,8 +51,9 @@ for block in blocks:                                # any number of samples at a
 print(s.finish())
 ```
 
-`recognize` should be given speech, such as the stretches a voice activity detector finds: on audio with none, such as
-digital silence, its beam search often writes a short interjection such as あっ！. Streaming and greedy search do not.
+`recognize` and a stream should be given speech, such as the stretches a voice activity detector finds. On audio with
+none, `recognize`'s beam search often writes a short interjection such as あっ！, on digital silence as on faint noise,
+and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing on such audio.
 
 ## Benchmarks
 
