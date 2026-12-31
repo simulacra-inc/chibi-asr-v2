@@ -51,6 +51,9 @@ for block in blocks:                                # any number of samples at a
 print(s.finish())
 ```
 
+`recognize` should be given speech, such as the stretches a voice activity detector finds: on audio with none, such as
+digital silence, its beam search often writes a short interjection such as あっ！. Streaming and greedy search do not.
+
 ## Benchmarks
 
 Character error rate on [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v2.0 (19,817
