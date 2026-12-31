@@ -88,7 +88,7 @@ for (const c of [4, 5, 6, 7, 8, 9, 10, 12]) {
 }
 el("text", {x: 22, y: (plot.y0 + plot.y1) / 2, "font-size": 15, fill: "#374151", "text-anchor": "middle",
             transform: `rotate(-90 22 ${(plot.y0 + plot.y1) / 2})`}, "CER strict, log scale (higher is better)");
-for (const [p, t] of [[1e7, "10M"], [3e7, "30M"], [1e8, "100M"], [3e8, "300M"], [1e9, "1B"], [3e9, "3B"]]) {
+for (const [p, t] of [[1e7, "10M"], [3e7, "30M"], [1e8, "100M"], [3e8, "300M"], [1e9, "1,000M"], [3e9, "3,000M"]]) {
   el("line", {x1: X(p), x2: X(p), y1: plot.y1 + 16, y2: plot.y1 + 22, stroke: "#9ca3af"});
   el("text", {x: X(p), y: plot.y1 + 42, "text-anchor": "middle", "font-size": 15, fill: "#6b7280"}, t);
 }

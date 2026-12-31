@@ -13,6 +13,11 @@ def size(params):
     return float(params[:-1]) * {"M": 1e6, "B": 1e9}[params[-1]]
 
 
+def millions(params):
+    """A parameter count as the tables and figures write it, in millions: 629.0M stays, 2.15B is 2,150M."""
+    return params if params.endswith("M") or params == "API" else f"{size(params) / 1e6:,.0f}M"
+
+
 def screenshot(page, name, width, height, *flags):
     """The HTML `page` rendered at twice `width` x `height` into assets/`name` -> Chrome's finished process."""
     with tempfile.TemporaryDirectory() as tmp:

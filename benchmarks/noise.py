@@ -8,7 +8,7 @@ import html
 import math
 from pathlib import Path
 
-from figure import screenshot
+from figure import millions, screenshot
 
 HERE = Path(__file__).resolve().parent
 NOISES = ("cafe", "domestic", "music", "urban", "white")
@@ -70,14 +70,14 @@ def panel(index, title, rows, haas):
                    f'stroke-linejoin="round"/>')
         out += [f'<circle cx="{x(i):.1f}" cy="{y(c):.1f}" r="{5 if ours else 4}" fill="{color}" stroke="#fff" '
                 f'stroke-width="2"/>' for i, c in enumerate(v)]
-        labels.append((y(v[-1]), f'{r["label"]}, {r["params"]}: {v[-1]:.1f}%', ours))
+        labels.append((y(v[-1]), f'{r["label"]}, {millions(r["params"])}: {v[-1]:.1f}%', ours))
     if haas:
         clean, zero = float(haas["clean"]), float(haas["snr0"])
         out += [f'<circle cx="{x(i):.1f}" cy="{y(c):.1f}" r="5" fill="#fff" stroke="{MUTED}" stroke-width="2"/>'
                 for i, c in ((0, clean), (len(STEPS) - 1, zero))]
         out.append(f'<text x="{x(0) + 14:.1f}" y="{y(clean) + 5:.1f}" class="label">{html.escape(haas["label"])}: '
                    f'{clean:.1f}%</text>')
-        labels.append((y(zero), f'{haas["label"]}, {haas["params"]}: {zero:.1f}% (its card: clean and 0 dB)', False))
+        labels.append((y(zero), f'{haas["label"]}, {millions(haas["params"])}: {zero:.1f}% (its card: clean and 0 dB)', False))
     end = x(len(STEPS) - 1)
     for (at, text, ours), placed in zip(labels, spread([h for h, *_ in labels], top, top + PANEL)):
         if abs(placed - at) > 3:      # a label moved off its point is tied to it
@@ -120,7 +120,7 @@ def table(rows, haas):
                 v = by_snr(r)
                 cells = [f"{v[0]:.2f}", f"{v[6]:.2f}", f"{v[5]:.2f}", f"{v[4]:.2f}"]
             name = f'**{r["label"]}**' if r["model"] == "chibi-asr-v2" else r["label"]
-            lines.append(f'| {name} | {r["params"]} | ' + " | ".join(cells) + f" | {mean:.2f} |")
+            lines.append(f'| {name} | {millions(r["params"])} | ' + " | ".join(cells) + f" | {mean:.2f} |")
     return "\n".join(lines)
 
 

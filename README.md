@@ -55,11 +55,11 @@ model, the cloud APIs included.
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
 | [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5) | 629.0M | 5.11 (2.97) | 2.13 |
-| [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | 2.15B | 5.84 (3.53) | 2.46 |
-| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 0.6B | 5.98 (3.65) | 2.73 |
+| [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | 2,150M | 5.84 (3.53) | 2.46 |
+| [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 600M | 5.98 (3.65) | 2.73 |
 | [Haas-ja-v1.0](https://huggingface.co/third-intelligence/Haas-ja-v1.0) | 615.8M | 6.00 (3.69) | 2.72 |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria)<sup>5</sup> | 263.3M | 6.35 (3.99) | 2.70 |
-| [Nemotron 3.5 Transcribe 30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | 33.70B | 6.59 (4.35) | 3.49 |
+| [Nemotron 3.5 Transcribe 30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | 33,700M | 6.59 (4.35) | 3.49 |
 | **chibi-asr-v2** | 25.0M | **6.95 (4.73)** | **3.02** |
 | [reazonspeech-k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2)† | 159.3M | 7.28 (4.20) | 3.09 |
 | [japanese-zipformer-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-zipformer-base-k2-rs35kh)† | 96.5M | 10.37 (7.86) | 7.70 |
@@ -100,7 +100,7 @@ mean only. [benchmarks/noise.csv](benchmarks/noise.csv) has every condition.
 | reazonspeech-k2-v2 | 159.3M | 7.07 | 9.57 | 7.51 | 6.89 | 7.33 |
 | **chibi-asr-v2** | 25.0M | 6.49 | 10.53 | 7.82 | 7.00 | 7.52 |
 | Parakeet TDT+CTC 0.6B (ja) | 622.5M | 7.49 | 9.25 | 7.78 | 7.40 | 7.72 |
-| Whisper large-v3 | 1.54B | 5.96 | 14.09 | 9.26 | 8.01 | 8.70 |
+| Whisper large-v3 | 1,540M | 5.96 | 14.09 | 9.26 | 8.01 | 8.70 |
 
 ## Fillers and registered words
 

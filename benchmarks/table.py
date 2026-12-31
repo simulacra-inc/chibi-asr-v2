@@ -8,6 +8,8 @@ import csv
 import sys
 from pathlib import Path
 
+from figure import millions
+
 HERE = Path(__file__).resolve().parent
 # Our own runs of models Haas's table has, made to check the measurement against it; the table gives Haas's figures.
 CHECKS = {"kanaria", "kanaria-v1.0-example", "parakeet-tdt_ctc-0.6b-ja"}
@@ -83,7 +85,7 @@ def table(entries, notes):
         kana = c["weighted_kana"] or "–"
         if e["ours"]:
             cer, kana = f"**{cer}**", f"**{kana}**"
-        lines.append(f"| {name} | {e['params']} | {cer} | {kana} |")
+        lines.append(f"| {name} | {millions(e['params'])} | {cer} | {kana} |")
     return "\n".join(lines)
 
 
