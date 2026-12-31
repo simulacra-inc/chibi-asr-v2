@@ -90,6 +90,10 @@ Kanaria's authors' engine, Parapper-ASR, adds 320 ms of silence on each side of 
 model card now does the same; with that example we measured 6.15% (flex 3.83%, kana 2.57%). Haas-ja-v1.5's streaming
 figure is from its card's figure of results against latency, which gives 5.91% at 0.56 s.
 
+With noise, on [asr-ja-noise-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-noise-bench) v1.0, the
+mean CER strict over its 30 noisy conditions is 8.92% streaming and 7.52% on the whole utterance (7.37% and 6.49%
+clean), and 14.11% and 10.53% at 0 dB. The GitHub repository compares it there with eight other models.
+
 ## Training data
 
 - [ReazonSpeech v2](https://huggingface.co/datasets/reazon-research/reazonspeech), used under Article 30-4 of the

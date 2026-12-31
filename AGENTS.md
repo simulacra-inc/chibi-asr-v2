@@ -36,6 +36,10 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
   `benchmarks/scatter.py` draws the README's figure of accuracy against size from the same rows into `assets/`, with
   headless Chrome through `benchmarks/figure.py`. It shows only the models in `SHOWN` and each company's best API
   under `CUT`, so that its labels stay readable.
+- `benchmarks/noise.csv`: CER strict of each of asr-ja-noise-bench v1.0's 31 conditions for this model and the
+  models compared with it, measured by us with jacer 1.2.0, with each model's repository, revision and decoding;
+  `benchmarks/haas-ja-v1.5-noise.csv`, the three figures Haas-ja-v1.5's card gives; `benchmarks/noise.py` draws the
+  README's noise figure from them and prints its noise table.
 - `tests/`: one `test_<module>.py` per module tested. Data, runs, checkpoints and audio stay out of Git.
 - `huggingface/README.md`: the card of the Hugging Face repository.
 - `assets/`: the README's images. The banner, the icon for the repository's social image, the badges and the

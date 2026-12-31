@@ -1,0 +1,2 @@
+model,label,mode,params,clean,snr0,mean_noisy,source
+Haas-ja-v1.5,Haas-ja-v1.5,full,629.0M,4.52,6.35,5.07,third-intelligence/Haas-ja-v1.5 at 47249ad0: its card gives clean, 0 dB (the mean over the five noises) and the mean over the 30 noisy conditions

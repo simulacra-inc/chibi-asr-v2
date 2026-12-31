@@ -71,6 +71,33 @@ model, the cloud APIs included.
 4. The text chibi-asr 0.1.0 writes while the speaker talks, before it reads the whole utterance again.
 5. Kanaria's figures are Haas-ja-v1.5's. Its authors' engine, Parapper-ASR, adds 320 ms of silence on each side of an utterance, and the example on its model card now does the same; with that example we measured 6.15% (flex 3.83%, kana 2.57%).
 
+### Noise
+
+[asr-ja-noise-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-noise-bench) v1.0 reads 2,500 clips of
+JSUT, JVNV and JVS clean and mixed with five noises (cafe, domestic, music, urban and white) at six signal-to-noise
+ratios, 31 conditions in all, scored as above. Each ratio below is the mean over the five noises, and the last column
+is the mean over the 30 noisy conditions. The other models are those near chibi-asr-v2's accuracy, run here as for
+asr-ja-bench, with Kanaria's v1.0 example; Haas-ja-v1.5's figures are from its card, which gives clean, 0 dB and the
+mean only. [benchmarks/noise.csv](benchmarks/noise.csv) has every condition.
+
+<img src="assets/benchmarks-noise.png" alt="CER strict on asr-ja-noise-bench v1.0 against the signal-to-noise ratio, streaming and on the whole utterance" width="920">
+
+| Model | Parameters | Clean | 0 dB | 5 dB | 10 dB | Mean with noise |
+|---|---:|---:|---:|---:|---:|---:|
+| *Streaming* | | | | | | |
+| **chibi-asr-v2** | 25.0M | 7.37 | 14.11 | 9.36 | 8.00 | 8.92 |
+| nemotron-3.5-asr-streaming-japanese | 626.6M | 9.00 | 18.84 | 12.63 | 10.52 | 11.69 |
+| TinyASR ja | 66.5M | 9.41 | 19.65 | 12.50 | 10.43 | 11.87 |
+| moonshine-streaming-small-ja | 112.9M | 8.32 | 25.19 | 13.65 | 10.23 | 12.88 |
+| moonshine-streaming-tiny-ja | 27.0M | 9.98 | 33.48 | 17.95 | 12.68 | 15.82 |
+| *Whole utterance* | | | | | | |
+| Haas-ja-v1.5 | 629.0M | 4.52 | 6.35 | – | – | 5.07 |
+| Kanaria v1.0 | 263.3M | 5.51 | 9.42 | 6.94 | 6.22 | 6.68 |
+| reazonspeech-k2-v2 | 159.3M | 7.07 | 9.57 | 7.51 | 6.89 | 7.33 |
+| **chibi-asr-v2** | 25.0M | 6.49 | 10.53 | 7.82 | 7.00 | 7.52 |
+| Parakeet TDT+CTC 0.6B (ja) | 622.5M | 7.49 | 9.25 | 7.78 | 7.40 | 7.72 |
+| Whisper large-v3 | 1.54B | 5.96 | 14.09 | 9.26 | 8.01 | 8.70 |
+
 ## Fillers and registered words
 
 Six fillers have tokens of their own: えー、, あの、, あのー、, えっと、, えーと、 and ええと、. Left out, these tokens are
@@ -194,6 +221,9 @@ Common Voice 17's development set and 424 of the Lux Japanese Speech Corpus, bef
   (CC BY 4.0) and [SpeechBSD](https://github.com/ku-nlp/speechBSD) (CC BY-NC-SA 4.0), are scored with
   [jacer](https://github.com/third-intelligence/jacer) (Apache-2.0), take the other models' figures from
   Haas-ja-v1.5's card where it has them, and compare with the models in the tables, each under its own license.
+- The noise benchmark is [asr-ja-noise-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-noise-bench)
+  v1.0 (Apache-2.0), on the clips of JSUT, JVNV and JVS, with noise from WHAM!, ESC-50 and UrbanSound8K (CC BY-NC) and
+  the Free Music Archive (each track's Creative Commons license).
 
 ## License
 
