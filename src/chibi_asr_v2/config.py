@@ -105,6 +105,7 @@ class Config:
     stream: Streaming
     decoding: Decoding
     fillers: list            # the tokens that write a filler
+    filler_before: str       # left out, a filler spelled in characters goes only at the start or after one of these
     tokens: list             # what each token id writes; 0 is the blank
 
 

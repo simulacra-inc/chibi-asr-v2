@@ -19,7 +19,8 @@ def tiny_config():
                         swoosh_l=C.Swoosh(4.0, 0.08, 0.035), swoosh_r=C.Swoosh(1.0, 0.08, 0.313261687))
     return C.Config(format=C.FORMAT, model=C.MODEL, name="tiny", version="0", license="Apache-2.0", source={}, data=[],
                     audio=convert.AUDIO, network=network, stream=C.Streaming(chunk=16, left=32),
-                    decoding=convert.DECODING, fillers=["えー、"], tokens=TOKENS)
+                    decoding=convert.DECODING, fillers=["えー、"],
+                    filler_before=convert.FILLER_BEFORE, tokens=TOKENS)
 
 
 @pytest.fixture(scope="session")

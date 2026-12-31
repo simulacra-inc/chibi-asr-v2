@@ -11,7 +11,7 @@
 Samples are floats in -1..1. Both take the same options, and config.json gives each one left out: `beam` (1 is greedy
 search), `blank_penalty`, `words` (display strings to prefer), `word_score` and `fillers` (whether they are written).
 Left out, the filler tokens are dropped, and so is a filler spelled in ordinary characters where its token would stand:
-at the start of the text or after 、, 。, ？ or ！, followed by its own 、 (see without_fillers).
+at the start of the text, after a dropped token or after one of config.json's `filler_before` (see without_fillers).
 
 Each stage is also a method of the Recognizer, without a batch dimension, for another implementation to compare with:
 log_mel, encode (with full context: the convolutions, every stack and the encoder's output), chunks (the same for each
@@ -89,7 +89,8 @@ class Stream:
 
     def accept(self, samples):
         """The next samples -> the text so far after each chunk they complete. Beam search may still change its last
-        words with later chunks; greedy search only adds."""
+        words with later chunks. Greedy search only adds, but with fillers left out a spelled filler goes once its 、
+        comes."""
         if self.finished:
             raise ValueError("The stream has finished; start another")
         self.samples = torch.cat([self.samples, self.rec.samples(samples)])
@@ -109,16 +110,15 @@ class Stream:
         return self.rec.text(self.tokens, self.fillers)
 
 
-# The labels gave a filler its token only where the transcript without fillers was the verbatim one with them taken
-# out, so the model also spells fillers in characters, mostly while streaming (seen 2026-12-31 on synthesized speech).
-# Only where a token could stand is a spelled one dropped: あの before a noun, or ええ for yes, stays.
-FILLER_BEFORE = "、。？！"
+DROPPED = "\0"      # where a filler token was; a spelled filler may follow it as it may follow 、
 
 
-def without_fillers(text, fillers):
-    """`text` without the spelled `fillers` that open it or follow FILLER_BEFORE, however many in a row."""
+def without_fillers(shown, fillers, before):
+    """The text of `shown`, what each token writes, without the filler tokens, nor the fillers spelled in characters
+    that open the text or follow a dropped token or one of `before`, however many in a row."""
+    text = "".join(DROPPED if s in fillers else s for s in shown)
     spelled = "|".join(re.escape(f) for f in sorted(fillers, key=len, reverse=True))
-    return re.sub(f"(?:^|(?<=[{FILLER_BEFORE}]))(?:{spelled})+", "", text)
+    return re.sub(f"(?:^|(?<=[{re.escape(before)}{DROPPED}]))(?:{spelled})+", "", text).replace(DROPPED, "")
 
 
 class Recognizer:
@@ -131,7 +131,7 @@ class Recognizer:
         shown = [self.config.tokens[t] for t in tokens]
         if fillers:
             return "".join(shown)
-        return without_fillers("".join(t for t in shown if t not in self.config.fillers), self.config.fillers)
+        return without_fillers(shown, self.config.fillers, self.config.filler_before)
 
     def samples(self, samples):
         x = torch.as_tensor(samples)

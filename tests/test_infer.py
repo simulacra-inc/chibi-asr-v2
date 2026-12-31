@@ -80,12 +80,15 @@ def test_fillers_are_written_or_left_out(tiny):
 
 
 def test_a_spelled_filler_is_left_out_only_where_its_token_could_stand():
-    fillers = ["えー、", "あの、", "あのー、"]
-    assert without_fillers("あの、あのー、今日は、えー、晴れ。えー、", fillers) == "今日は、晴れ。"
-    assert without_fillers("あの、本を読んだ", fillers) == "本を読んだ"
-    assert without_fillers("その本の、あの店で", fillers) == "その本の、あの店で"
-    assert without_fillers("見たあの、店", fillers) == "見たあの、店"
-    assert without_fillers("えー", fillers) == "えー"
+    fillers, before = ["えー、", "あの、", "あのー、"], "、。？！"
+    spelled = lambda text: without_fillers(list(text), fillers, before)      # one character a token, no filler token
+    assert spelled("あの、あのー、今日は、えー、晴れ。えー、") == "今日は、晴れ。"
+    assert spelled("あの、本を読んだ") == "本を読んだ"
+    assert spelled("その本の、あの店で") == "その本の、あの店で"
+    assert spelled("見たあの、店") == "見たあの、店"
+    assert spelled("えー") == "えー"
+    # After a filler token, as after its 、: 今日は, the token えー、, then えー、 spelled.
+    assert without_fillers([*"今日は", "えー、", *"えー、晴れ"], fillers, before) == "今日は晴れ"
 
 
 def test_settings_come_from_the_config_and_a_missing_one_is_refused(tiny):

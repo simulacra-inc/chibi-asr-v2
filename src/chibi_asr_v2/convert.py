@@ -35,6 +35,10 @@ DATA = [
      "use": "applied to the training audio"},
 ]
 FILLERS = ["えー、", "あの、", "あのー、", "えっと、", "えーと、", "ええと、"]     # the last ids, in this order
+# The labels gave a filler its token only where the transcript without fillers was the verbatim one with them taken
+# out, so the model also spells fillers in characters, mostly while streaming (seen 2026-12-31 on synthesized speech).
+# Only where a token could stand is a spelled one left out: あの before a noun, or ええ for yes, stays.
+FILLER_BEFORE = "、。？！"
 
 AUDIO = C.Audio(sample_rate=16000, n_fft=512, hop=160, window=400, n_mels=80, f_min=20.0, f_max=8000.0,
                 log_floor=1e-6)
@@ -89,7 +93,8 @@ def convert(checkpoint, vocabulary, folder):
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     config = C.Config(format=C.FORMAT, model=C.MODEL, name="chibi-asr-v2", version=version, license="Apache-2.0",
                       source=source(checkpoint), data=DATA, audio=AUDIO, network=network(lab["model_config"]),
-                      stream=STREAM, decoding=DECODING, fillers=FILLERS, tokens=tokens)
+                      stream=STREAM, decoding=DECODING, fillers=FILLERS, filler_before=FILLER_BEFORE,
+                      tokens=tokens)
     state = {k: v for k, v in lab["model"].items() if not UNUSED.match(k)}
     state |= {f"frontend.{k}": v for k, v in lab["frontend"].items()}
     Model(config).load_state_dict(state)       # refuses a missing, unknown or misshapen tensor

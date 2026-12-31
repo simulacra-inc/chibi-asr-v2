@@ -74,8 +74,8 @@ model, the cloud APIs included.
 ## Fillers and registered words
 
 Six fillers have tokens of their own: えー、, あの、, あのー、, えっと、, えーと、 and ええと、. Left out, these tokens are
-dropped, and so is one of them spelled in ordinary characters at the start of the text or after 、, 。, ？ or ！. Beam
-search of 8 then gives 8.81% streaming and 7.16% on the whole utterance.
+dropped, and so is one of them spelled in ordinary characters where a token could stand: at the start of the text,
+after a dropped filler, or after 、, 。, ？ or ！.
 
 A registered word gets a bonus for each of its characters while a hypothesis of beam search spells it, as icefall's
 ContextGraph gives one. With the proper nouns of the development sets registered, the share of them written,
@@ -137,7 +137,8 @@ print(s.finish())                                   # the text of all the audio
 
 Both take `beam` (1 is greedy search; 8 by default), `blank_penalty`, `words`, `word_score` and `fillers`, and
 `config.json` gives each one left out. Beam search may still change its last words with later chunks; greedy search
-only adds to the text, and its joiner costs an eighth of beam search's.
+only adds to the text, except that with fillers left out a spelled filler goes once its 、 comes, and its joiner costs
+an eighth of beam search's.
 
 ## Command line
 
