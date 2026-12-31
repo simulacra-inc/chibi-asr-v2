@@ -10,10 +10,17 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
 
 ## Layout
 
-- `src/chibi_asr_v2/`: the package. Its parts are being written: the Zipformer2 encoder, the stateless predictor
-  and the joiner without k2, chunk-by-chunk recognition with the encoder's caches, greedy and modified beam search,
-  the user dictionary, `load(folder)` and the computation from samples to text stage by stage, which chibi-runtime
-  dumps as its reference, and the evaluation.
+- `src/chibi_asr_v2/`: the package, for inference only and without k2 or icefall. `config.py` holds the checkpoint's
+  settings and reads and writes a checkpoint folder. `audio.py` is the log-mel, `zipformer.py` the encoder, whose one
+  code path reads a chunk after the state of the last or a whole utterance as one chunk, and `model.py` the
+  convolutions before it, the stateless predictor and the joiner. `search.py` holds greedy and modified beam search
+  and `words.py` the user dictionary. `infer.py` is `load(folder)`, recognition of a whole utterance or a stream, and
+  the computation from samples to text stage by stage, which chibi-runtime and speech.cpp dump as their reference.
+  `convert.py` makes the released folder from the lab's checkpoint and holds the released constants, and `cli.py` is
+  the one command `chibi-asr-v2` (recognize, convert). The evaluation is still to be written.
+- `tools/check_against_lab.py`: compares the package on a released folder with the lab's code on the checkpoint it came
+  from, stage by stage and by the tokens written; it needs the lab's checkout. Run it after a change to the
+  computation or a conversion.
 - `benchmarks/haas-ja-v1.5-card.csv`: other models' results on asr-ja-bench v2.0, transcribed from the image of
   Haas-ja-v1.5's card (third-intelligence/Haas-ja-v1.5 at 47249ad0, `assets/cer_table.png`), which publishes them
   only as an image. Each row's weighted mean was recomputed from its sets and their hours to check the reading.
@@ -33,6 +40,10 @@ checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the brow
   `format`, `model`, `name`, `version`, `license`, `source` (this repository and the commit), `data` (the credits of
   the training data and of the teacher whose transcripts were the labels) and every constant the computation uses.
   Nothing is filled in from a default.
+- The names are those of the trained icefall model, plus `frontend.mean` and `frontend.std` for the log-mel's
+  normalisation. The predictor's embedding and the joiner's output layer are two matrices; the released model was
+  trained without tying them. `convert.py` leaves out what inference never uses: the CTC head (`ctc_output`), the
+  simple joiner of the pruned RNN-T loss (`simple_am_proj`, `simple_lm_proj`) and each layer's own `bypass_scale`.
 - A change of a parameter's name or shape, or of a key's meaning, raises `format`.
 
 ## Code
