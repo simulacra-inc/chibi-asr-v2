@@ -92,7 +92,7 @@ figure is from its card's figure of results against latency, which gives 5.91% a
 
 With noise, on [asr-ja-noise-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-noise-bench) v1.0, the
 mean CER strict over its 30 noisy conditions is 8.92% streaming and 7.52% on the whole utterance (7.37% and 6.49%
-clean), and 14.11% and 10.53% at 0 dB. The GitHub repository compares it there with eight other models.
+clean), and 14.11% and 10.53% at 0 dB. The GitHub repository compares it there with nine other models.
 
 ## Training data
 
