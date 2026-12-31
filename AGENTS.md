@@ -1,0 +1,57 @@
+# AGENTS.md
+
+chibi-asr-v2 is a small streaming Japanese speech recognizer: 16 kHz audio to its display text, written while the
+speaker talks, 320 ms at a time, with fillers that can be left out and words a user registers. It succeeds
+simulacra-inc/chibi-asr with another network and another output (no reading in kana), so it has a repository of its
+own. This repository holds the Python package that is the reference for what the model computes, the conversion of
+the trained checkpoint into the released folder, and the evaluation. The training ran once in a private lab, with
+data added during it, and the card describes it instead of shipping it as code. chibi-runtime converts the
+checkpoint to GGUF and runs it in the browser; nothing of GGUF, wasm or the browser belongs here.
+
+## Layout
+
+- `src/chibi_asr_v2/`: the package. Its parts are being written: the Zipformer2 encoder, the stateless predictor
+  and the joiner without k2, chunk-by-chunk recognition with the encoder's caches, greedy and modified beam search,
+  the user dictionary, `load(folder)` and the computation from samples to text stage by stage, which chibi-runtime
+  dumps as its reference, and the evaluation.
+- `benchmarks/haas-ja-v1.5-card.csv`: other models' results on asr-ja-bench v2.0, transcribed from the image of
+  Haas-ja-v1.5's card (third-intelligence/Haas-ja-v1.5 at 47249ad0, `assets/cer_table.png`), which publishes them
+  only as an image. Each row's weighted mean was recomputed from its sets and their hours to check the reading.
+- `tests/`: one `test_<module>.py` per module tested. Data, runs, checkpoints and audio stay out of Git.
+- `huggingface/README.md`: the card of the Hugging Face repository.
+
+## Checkpoints
+
+- A checkpoint is a folder: `model.safetensors`, float32 under the names the model gives, and `config.json` with
+  `format`, `model`, `name`, `version`, `license`, `source` (this repository and the commit), `data` (the credits of
+  the training data and of the teacher whose transcripts were the labels) and every constant the computation uses.
+  Nothing is filled in from a default.
+- A change of a parameter's name or shape, or of a key's meaning, raises `format`.
+
+## Code
+
+- Comments are English, few, and say only what the code cannot: a quirk and the failure it causes, a measured value
+  with its condition and date, a constraint, or why the simpler way was rejected.
+- A file approaching 500 lines calls for a review of its responsibilities; split it along a coherent part.
+- No fallback: fail loudly rather than degrade silently.
+- A failing test points to a defect; no test fails on a deliberate change of wording, a name or a configured value.
+
+## Benchmarks
+
+- asr-ja-bench is scored once for a released model and its decodings, after the development sets have fixed them,
+  and reported with the version it was measured on. Other models' figures come from what their authors published,
+  not from our runs.
+
+## Publishing
+
+- The Hugging Face repository simulacra-inc/chibi-asr-v2 holds the released checkpoint at its top with
+  `huggingface/README.md` as its card; both repositories stay private until the release. chibi-runtime adds its GGUF
+  files under `chibi-runtime/`; speech.cpp's files go to simulacra-inc/chibi-asr-v2-GGUF.
+- A release is the version of `pyproject.toml`, tagged `v<version>` here and on Hugging Face when its files are
+  uploaded.
+
+## Workflow
+
+- `uv run pytest` before committing. Commit to main as the work goes, with one English sentence in the imperative and a
+  body that says what and why.
+- No docs/: this file and a short README.md are the documentation.
