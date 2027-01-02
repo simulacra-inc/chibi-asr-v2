@@ -6,8 +6,11 @@ Runs under a Python that has the lab's dependencies (k2, icefall's, the chibi-as
 the largest absolute difference of every stage in both modes and the token sequences that differ, and fails if a
 sequence or a rendered text differs or a stage is off by more than TOLERANCE. The lab's full context is
 evaluate.encoded; its streaming is stream.Stream, and evaluate.encoded's masked encoder, which scored the benchmarks,
-is compared by its tokens too.
+is compared by its tokens too. Two things the package does on purpose and the lab does not are left out of the
+comparison: the whole utterance is read here without `decoding.padding`, which the lab's one utterance alone lacks,
+and the text with the fillers left out is not compared with the lab's, which keeps a filler spelled in characters.
 """
+import dataclasses
 import json
 import sys
 import warnings
@@ -18,6 +21,7 @@ import torch
 
 from chibi_asr_v2 import load
 from chibi_asr_v2.cli import read_wav
+from chibi_asr_v2.infer import Recognizer
 
 TOLERANCE = 1e-3
 SEARCHES = {"greedy": (1, 1.0), "beam 4": (4, 1.0), "beam 8": (8, 1.5)}      # width and word score
@@ -43,7 +47,8 @@ class Differences:
 
 def greedy_logits(model, frames, blank_penalty):
     """The lab model's logits at every frame along its greedy path, and each frame's predictor context."""
-    history, logits, contexts = [-1, 0], [], []
+    size = model.decoder.context_size
+    history, logits, contexts = [-1] * (size - 1) + [0], [], []
     for frame in frames:
         contexts.append(list(history))
         predicted = model.decoder(torch.tensor([history]), need_pad=False)[:, 0]
@@ -51,7 +56,7 @@ def greedy_logits(model, frames, blank_penalty):
         scores = logits[-1].clone()
         scores[0] -= blank_penalty
         if int(scores.argmax()) != 0:
-            history = [history[1], int(scores.argmax())]
+            history = history[1:] + [int(scores.argmax())]
     return torch.stack(logits), contexts
 
 
@@ -68,6 +73,8 @@ def main(lab, checkpoint, vocabulary, folder, word_list, *wavs):
     vocab = json.loads(Path(vocabulary).read_text(encoding="utf-8"))
     words = Path(word_list).read_text(encoding="utf-8").split()
     rec = load(folder)
+    config = rec.config
+    bare = Recognizer(dataclasses.replace(config, decoding=dataclasses.replace(config.decoding, padding=0)), rec.model)
 
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
     trained = state["model"] | {f"frontend.{k}": v for k, v in state["frontend"].items()}
@@ -97,7 +104,7 @@ def main(lab, checkpoint, vocabulary, folder, word_list, *wavs):
         padded = np.concatenate([samples, np.zeros(evaluate.TAIL, np.float32)])
         x, n = frontend(torch.from_numpy(padded)[None], torch.tensor([len(padded)]))
         feats = rec.log_mel(padded)
-        encoded = rec.encode(feats)
+        encoded = bare.encode(feats)
         diff.add("full log-mel", feats, x[0, :int(n[0])])
         diff.add("full embed", encoded.embed, stacks[0][0][0])
         for i, y in enumerate(encoded.stacks):
@@ -131,7 +138,7 @@ def main(lab, checkpoint, vocabulary, folder, word_list, *wavs):
                     want = lab_search(theirs)
                     options = dict(beam=width, words=registered, word_score=score)
                     if mode == "full":
-                        got = rec.recognize(samples, **options)
+                        got = bare.recognize(samples, **options)
                         tokens, text = got.tokens, got.text
                     else:
                         live, i = rec.stream(**options), 0
@@ -141,8 +148,7 @@ def main(lab, checkpoint, vocabulary, folder, word_list, *wavs):
                             i += size
                         text, tokens = live.finish(), live.tokens
                         masked += lab_search(scored) == want
-                    ok = tokens == want and text == evaluate.render(want, vocab, True) \
-                        and rec.text(tokens, fillers=False) == evaluate.render(want, vocab, False)
+                    ok = tokens == want and text == evaluate.render(want, vocab, True)
                     same, wrong = same + ok, wrong + (not ok)
                     if registered:
                         changed += want != plain
