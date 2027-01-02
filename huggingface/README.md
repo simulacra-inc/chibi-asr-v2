@@ -28,9 +28,9 @@ benchmarks are in [simulacra-inc/chibi-asr-v2](https://github.com/simulacra-inc/
 | File | What it is |
 |---|---|
 | `model.safetensors`, `config.json` | The checkpoint of 0.2.0, float32, for the `chibi_asr_v2` Python package (100.1 MB) |
+| `chibi-runtime/chibi-asr-v2-int8.gguf`, `chibi-runtime/chibi-asr-v2-int4.gguf` | [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)'s files for the browser, converted from 0.2.0: int8 (29.3 MB) and int4 (18.7 MB, less accurate) |
 
-[chibi-runtime](https://github.com/simulacra-inc/chibi-runtime)'s files for the browser, converted from 0.2.0, come with
-its next version; chibi-runtime 0.7.0 and 0.8.0 fetch 0.1.0's from a fixed revision of this repository.
+chibi-runtime 0.9.0 and later fetch these files; 0.7.0 and 0.8.0 fetch 0.1.0's from a fixed revision of this repository.
 
 ## Use
 
@@ -54,8 +54,8 @@ for block in blocks:                                # any number of samples at a
 print(s.finish())
 ```
 
-In the browser, with [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime) 0.7.0 or later, which fetches its
-int8 file (0.1.0's, until its next version):
+In the browser, with [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime) 0.9.0 or later, which fetches the
+int8 file:
 
 ```js
 import { load } from "chibi-runtime/asr-v2";

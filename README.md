@@ -139,10 +139,11 @@ training checkpoint.
 ## In the browser
 
 [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime) 0.7.0 and later run chibi-asr-v2 in a page as
-WebAssembly, on one thread, from an int8 file under `chibi-runtime/` of the Hugging Face repository. 0.7.0 and 0.8.0
-fetch 0.1.0's file from a fixed revision; 0.2.0's comes with chibi-runtime's next version. int8 changes some texts (13
-of the 19 clips of chibi-runtime's check streamed the same text as 0.1.0 in float32), and a stream takes 40 MB for
-audio of any length:
+WebAssembly, on one thread, from an int8 file under `chibi-runtime/` of the Hugging Face repository, each version at a
+fixed revision: 0.9.0 and later fetch 0.2.0's file, 0.7.0 and 0.8.0 fetch 0.1.0's. int8 changes some texts (15 of the
+19 clips of chibi-runtime's check streamed the same text as this package in float32), and a stream takes 40 MB for
+audio of any length. chibi-runtime 0.9.0 also trains a LoRA for a user's words in the page, which `load` adds into the
+model:
 
 ```js
 import { load } from "chibi-runtime/asr-v2";
