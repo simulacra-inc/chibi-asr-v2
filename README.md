@@ -26,7 +26,7 @@ The weights are on Hugging Face at [simulacra-inc/chibi-asr-v2](https://huggingf
 On [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v2.0, scored with
 [jacer](https://github.com/third-intelligence/jacer) 1.2 as
 [Haas-ja-v1.5's card](https://huggingface.co/third-intelligence/Haas-ja-v1.5) scores it, chibi-asr-v2's character
-error rate (CER strict) is 8.60% streaming and 6.95% on the whole utterance, with beam search of 8 and fillers
+error rate (CER strict) is 8.68% streaming and 6.96% on the whole utterance, with beam search of 8 and fillers
 written. Of the models compared, every open model more accurate in the same mode has at least ten times its
 parameters: streaming, only Haas-ja-v1.5 (629.0M, with 0.80 s of latency; chibi-asr-v2 has about 0.45 s), and on the
 whole utterance the smallest of them is Kanaria v1.0 (263.3M).
@@ -49,9 +49,9 @@ after a dropped filler, or after 、, 。, ？ or ！.
 
 A registered word gets a bonus for each of its characters while a hypothesis of beam search spells it, as icefall's
 ContextGraph gives one. With the proper nouns of the development sets registered, the share of them written,
-streaming with beam search of 8, rose from 70.0% to 84.8% on Common Voice 17 and from 72.2% to 91.0% on Lux. A word
+streaming with beam search of 8, rose from 68.6% to 84.1% on Common Voice 17 and from 70.7% to 91.0% on Lux. A word
 that is registered but not said is sometimes written where something sounds like it: with only the other set's words
-registered, CER rose by 0.08 to 0.15 points.
+registered, CER rose by 0.23 points on Common Voice 17 and fell by 0.07 on Lux.
 
 ## Architecture
 
@@ -60,7 +60,7 @@ registered, CER rose by 0.08 to 0.15 points.
 The audio becomes an 80-bin log-mel spectrogram every 10 ms, and three convolutions and a ConvNeXt block shorten it to
 a frame every 20 ms. A causal Zipformer encoder reads it in six stacks of two layers, each stack at its own frame rate,
 from a frame every 20 ms to one every 160 ms, and gives a frame every 40 ms. The transducer's joiner combines each frame
-with a stateless predictor, which looks at the last two tokens written, into scores for 4,935 tokens: 4,927 characters,
+with a stateless predictor, which looks at the last four tokens written, into scores for 4,935 tokens: 4,927 characters,
 a blank, an unknown token and the six fillers. The search writes tokens from those scores, with greedy search or beam
 search; it also adds the bonus of registered words, and it leaves the filler tokens out when asked.
 
@@ -68,6 +68,16 @@ Streaming, the encoder reads 320 ms chunks, and its attention sees the chunk and
 comes after 465 ms of audio. On a whole utterance it reads everything at once, followed by 80 ms of padding that
 attention leaves out, as the shorter utterances of a training batch end; this lowered the development sets' CER by 0.2
 to 0.5 points. One model was trained for both, with chunks of 320 ms, 640 ms, 1.28 s and the whole utterance.
+
+## Versions
+
+- 0.2.0, January 2027: the predictor looks at four tokens instead of two, so it counts repeated zeros. 0.1.0 wrote
+  五千円 as 500円 on the whole utterance: of 35 synthesized sentences with a number, it wrote the number's value in 16
+  with greedy search and 23 with beam search of 8 on the whole utterance, and 0.2.0 in all 35, streaming and on the
+  whole utterance, with greedy search and with beam search of 8. It writes far less on audio without speech and, streaming, leaves fewer short
+  words empty. On asr-ja-bench and asr-ja-noise-bench it is within 0.1 points of 0.1.0, better on the whole utterance
+  with noise and 0.08 to 0.10 points worse streaming with beam search of 8.
+- 0.1.0, December 31, 2026: the first release, tagged `v0.1.0` here and on Hugging Face.
 
 ## Requirements
 
@@ -109,9 +119,10 @@ Both take `beam` (1 is greedy search; 8 by default), `blank_penalty`, `words`, `
 `config.json` gives each one left out. Beam search may still change its last words with later chunks; greedy search only
 adds to the text, except that with fillers left out a spelled filler goes once its 、 comes, and its joiner costs an
 eighth of beam search's. `recognize` and a stream should be given speech, such as the stretches a voice activity
-detector finds. On audio with none, `recognize`'s beam search often writes a short interjection such as あっ！ or はい。, on
-digital silence as on faint noise, and a stream sometimes does on faint noise; `recognize`'s greedy search wrote nothing
-on such audio, so it is the safer choice for a microphone without such a detector.
+detector finds. Of 240 stretches of 0.5 to 8 s without speech, 40 each of digital silence, white noise at -60 and
+-40 dBFS and recorded noise at -50, -35 and -20 dBFS, none of the silence, the white noise or the quietest noise got
+a text. On the louder noise, `recognize` wrote one on 12 with beam search of 8 and on 6 with greedy search, and a
+stream on 14 with either; 0.1.0 wrote on 16 to 106 of the 240.
 
 ## Command line
 
@@ -128,9 +139,10 @@ training checkpoint.
 ## In the browser
 
 [chibi-runtime](https://github.com/simulacra-inc/chibi-runtime) 0.7.0 and later run chibi-asr-v2 in a page as
-WebAssembly, on one thread, from the int8 file under `chibi-runtime/` of the Hugging Face repository. int8 changes
-some texts (13 of the 19 clips of chibi-runtime's check streamed the same text as this package in float32), and a
-stream takes 40 MB for audio of any length:
+WebAssembly, on one thread, from an int8 file under `chibi-runtime/` of the Hugging Face repository. 0.7.0 and 0.8.0
+fetch 0.1.0's file from a fixed revision; 0.2.0's comes with chibi-runtime's next version. int8 changes some texts (13
+of the 19 clips of chibi-runtime's check streamed the same text as 0.1.0 in float32), and a stream takes 40 MB for
+audio of any length:
 
 ```js
 import { load } from "chibi-runtime/asr-v2";
@@ -145,7 +157,8 @@ const text = stream.finish();
 
 [speech.cpp](https://github.com/nyosegawa/speech.cpp) 0.21.0 and later run chibi-asr-v2 natively on macOS, Linux and
 Windows, on the CPU or a GPU, from the GGUF files of
-[simulacra-inc/chibi-asr-v2-GGUF](https://huggingface.co/simulacra-inc/chibi-asr-v2-GGUF):
+[simulacra-inc/chibi-asr-v2-GGUF](https://huggingface.co/simulacra-inc/chibi-asr-v2-GGUF), which are 0.1.0's until
+speech.cpp's next version:
 
 ```sh
 speech asr chibi-asr-v2 utterance.wav                     # the whole utterance
@@ -168,6 +181,17 @@ It trained for six epochs on six AWS g6e.xlarge instances, an NVIDIA L40S each, 
 131,723, having seen about 220,000 hours of audio. The released weights are the average from the end of the fifth
 epoch to the end of the sixth. Every setting after that was chosen on two development sets, 1,024 utterances of
 Common Voice 17's development set and 424 of the Lux Japanese Speech Corpus, before asr-ja-bench was scored.
+
+0.2.0's weights come from two fine-tunes of 0.1.0's on the same instances, in January 2027. The first widened the
+predictor from two tokens to four, its new weights starting at zero, and trained only the predictor and the joiner for
+8,000 steps. The second trained the whole network for 7,000 more steps, with eight shards held out. In it, 3% of the
+rows were replaced by digital silence, white noise or MUSAN's noise under an empty label. The quiet audio before and
+after the speech was cut from every row of six labels or fewer and from a fifth of the others, and the short rows came
+four times as often. Each fine-tune's weights are the average of its second half. The blank penalties were chosen
+again on the development sets; streaming, they stay above the lowest CER's, which left many short words empty. Besides
+the development sets, the new weights were checked on 35 synthesized sentences with numbers, 200 synthesized words,
+273 short utterances of the held-out shards and the 240 stretches without speech, and then asr-ja-bench and
+asr-ja-noise-bench were scored once more.
 
 ## Acknowledgements
 

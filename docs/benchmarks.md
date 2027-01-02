@@ -8,11 +8,12 @@ Accuracy is the character error rate on [asr-ja-bench](https://huggingface.co/da
 v2.0 (19,817 utterances from eight sets, 25.6 hours), scored with [jacer](https://github.com/third-intelligence/jacer)
 1.2 as [Haas-ja-v1.5's card](https://huggingface.co/third-intelligence/Haas-ja-v1.5) scores it: CER strict weighted
 by hours, flex in parentheses, which accepts a word in kanji or in kana, and kana, which compares the readings.
-chibi-asr-v2's figures are the released package's, with beam search of 8 and fillers written, after the development
-sets had fixed every setting; greedy search gives 8.99% streaming and 7.17% on the whole utterance. The other models'
-figures are from Haas-ja-v1.5's card where it has them, and those marked † were run here as their cards show.
-The whole-utterance table lists the open models under 10% and those up to 300M parameters under 12%, one model of
-each family. [benchmarks/](../benchmarks/) has each model's revision and decoding, and
+chibi-asr-v2's figures are those of the released package 0.2.0, with beam search of 8 and fillers written, after the
+development sets had fixed every setting; greedy search gives 9.02% streaming and 7.18% on the whole utterance. 0.1.0
+gave 8.60% and 6.95% with beam search of 8, and [benchmarks/chibi-asr-v2.csv](../benchmarks/chibi-asr-v2.csv) has
+every decoding of 0.2.0. The other models' figures are from Haas-ja-v1.5's card where it has them, and those marked †
+were run here as their cards show. The whole-utterance table lists the open models under 10% and those up to 300M
+parameters under 12%, one model of each family. [benchmarks/](../benchmarks/) has each model's revision and decoding, and
 `python benchmarks/table.py --all` prints every model, the cloud APIs included.
 
 <img src="../assets/benchmarks-size.png" alt="CER strict on asr-ja-bench v2.0 against the number of parameters, for the open models under 10%, those up to 300M parameters under 12%, and the cloud APIs" width="920">
@@ -22,7 +23,7 @@ each family. [benchmarks/](../benchmarks/) has each model's revision and decodin
 | Model | Parameters | CER, strict (flex) | CER, kana |
 |---|---:|---:|---:|
 | [Haas-ja-v1.5](https://huggingface.co/third-intelligence/Haas-ja-v1.5)<sup>1</sup> | 629.0M | 5.55 | – |
-| **chibi-asr-v2** | 25.0M | **8.60 (6.36)** | **4.16** |
+| **chibi-asr-v2** | 25.0M | **8.68 (6.45)** | **4.17** |
 | [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja)† | 112.9M | 9.18 (6.98) | 4.86 |
 | [nemotron-3.5-asr-streaming-japanese](https://huggingface.co/Parakeet-Inc/nemotron-3.5-asr-streaming-japanese)†<sup>2</sup> | 626.6M | 9.89 (7.42) | 4.44 |
 | [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja)† | 27.0M | 10.87 (8.66) | 5.80 |
@@ -41,7 +42,7 @@ each family. [benchmarks/](../benchmarks/) has each model's revision and decodin
 | [KLab-ASR v1.0](https://huggingface.co/TUT-SLP-lab/KLab-ASR-v1.0) | 612.9M | 5.98 (3.65) | 2.73 |
 | [Kanaria v1.0](https://huggingface.co/Parakeet-Inc/kanaria)<sup>5</sup> | 263.3M | 6.35 (3.99) | 2.70 |
 | [Nemotron 3.5 Transcribe 30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | 33,697.1M | 6.59 (4.35) | 3.49 |
-| **chibi-asr-v2** | 25.0M | **6.95 (4.73)** | **3.02** |
+| **chibi-asr-v2** | 25.0M | **6.96 (4.74)** | **2.97** |
 | [Whisper large-v3](https://huggingface.co/openai/whisper-large-v3) | 1,543.5M | 7.12 (4.89) | 3.35 |
 | [Parakeet TDT+CTC 0.6B (ja)](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) | 622.5M | 7.15 (3.76) | 2.79 |
 | [Granite-Speech 5.0 470m TurboCTC](https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc) | 473.0M | 7.15 (4.62) | 3.64 |
@@ -76,7 +77,7 @@ mean only. [benchmarks/noise.csv](../benchmarks/noise.csv) has every condition.
 | Model | Parameters | Clean | 0 dB | 5 dB | 10 dB | Mean with noise |
 |---|---:|---:|---:|---:|---:|---:|
 | *Streaming* | | | | | | |
-| **chibi-asr-v2** | 25.0M | 7.37 | 14.11 | 9.36 | 8.00 | 8.92 |
+| **chibi-asr-v2** | 25.0M | 7.51 | 14.08 | 9.49 | 8.15 | 9.02 |
 | nemotron-3.5-asr-streaming-japanese | 626.6M | 9.00 | 18.84 | 12.63 | 10.52 | 11.69 |
 | TinyASR ja | 66.5M | 9.41 | 19.65 | 12.50 | 10.43 | 11.87 |
 | moonshine-streaming-small-ja | 112.9M | 8.32 | 25.19 | 13.65 | 10.23 | 12.88 |
@@ -85,6 +86,6 @@ mean only. [benchmarks/noise.csv](../benchmarks/noise.csv) has every condition.
 | Haas-ja-v1.5 | 629.0M | 4.52 | 6.35 | – | – | 5.07 |
 | Kanaria v1.0 | 263.3M | 5.51 | 9.42 | 6.94 | 6.22 | 6.68 |
 | reazonspeech-k2-v2 | 159.3M | 7.07 | 9.57 | 7.51 | 6.89 | 7.33 |
-| **chibi-asr-v2** | 25.0M | 6.49 | 10.53 | 7.82 | 7.00 | 7.52 |
+| **chibi-asr-v2** | 25.0M | 6.47 | 10.45 | 7.76 | 6.95 | 7.46 |
 | Parakeet TDT+CTC 0.6B (ja) | 622.5M | 7.49 | 9.25 | 7.78 | 7.40 | 7.72 |
 | Whisper large-v3 | 1,543.5M | 5.96 | 14.09 | 9.26 | 8.01 | 8.70 |

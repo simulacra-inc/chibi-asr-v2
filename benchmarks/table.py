@@ -129,11 +129,12 @@ Accuracy is the character error rate on [asr-ja-bench](https://huggingface.co/da
 v2.0 (19,817 utterances from eight sets, 25.6 hours), scored with [jacer](https://github.com/third-intelligence/jacer)
 1.2 as [Haas-ja-v1.5's card](https://huggingface.co/third-intelligence/Haas-ja-v1.5) scores it: CER strict weighted
 by hours, flex in parentheses, which accepts a word in kanji or in kana, and kana, which compares the readings.
-chibi-asr-v2's figures are the released package's, with beam search of 8 and fillers written, after the development
-sets had fixed every setting; greedy search gives 8.99% streaming and 7.17% on the whole utterance. The other models'
-figures are from Haas-ja-v1.5's card where it has them, and those marked † were run here as their cards show.
-The whole-utterance table lists the open models under 10% and those up to 300M parameters under 12%, one model of
-each family. [benchmarks/](../benchmarks/) has each model's revision and decoding, and
+chibi-asr-v2's figures are those of the released package 0.2.0, with beam search of 8 and fillers written, after the
+development sets had fixed every setting; greedy search gives 9.02% streaming and 7.18% on the whole utterance. 0.1.0
+gave 8.60% and 6.95% with beam search of 8, and [benchmarks/chibi-asr-v2.csv](../benchmarks/chibi-asr-v2.csv) has
+every decoding of 0.2.0. The other models' figures are from Haas-ja-v1.5's card where it has them, and those marked †
+were run here as their cards show. The whole-utterance table lists the open models under 10% and those up to 300M
+parameters under 12%, one model of each family. [benchmarks/](../benchmarks/) has each model's revision and decoding, and
 `python benchmarks/table.py --all` prints every model, the cloud APIs included.
 
 <img src="../assets/benchmarks-size.png" alt="CER strict on asr-ja-bench v2.0 against the number of parameters, for the open models under 10%, those up to 300M parameters under 12%, and the cloud APIs" width="920">
